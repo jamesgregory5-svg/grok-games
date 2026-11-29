@@ -295,6 +295,14 @@
         accent: "linear-gradient(160deg, #ffd0e8 0%, #ff8a5b 48%, #6a2a8a 100%)"
       },
       {
+        id: "feed",
+        title: "Feed",
+        description: "A vertical Shorts feed — sports, golf, baseball, and more — that adapts to what you watch.",
+        href: "games/feed/index.html",
+        accent: "linear-gradient(160deg, #2a2a2e 0%, #111 55%, #c41212 100%)",
+        cta: "Open"
+      },
+      {
         id: "casino",
         title: "Grok Casino",
         description: "Hold'em, blackjack, European roulette, and slots — one play-money bankroll.",
@@ -370,7 +378,7 @@
           '<div class="body">' +
             '<h2>' + g.title + '</h2>' +
             '<p>' + g.description + '</p>' +
-            '<a class="play" href="' + g.href + '">Play</a>' +
+            '<a class="play" href="' + g.href + '">' + (g.cta || 'Play') + '</a>' +
           '</div>';
         host.appendChild(el);
       }

@@ -1,0 +1,3458 @@
+[
+  {
+    "category": "animals",
+    "handle": "AMNHorg"
+  },
+  {
+    "category": "animals",
+    "handle": "Animalogic"
+  },
+  {
+    "category": "animals",
+    "handle": "AnimalPlanet"
+  },
+  {
+    "category": "animals",
+    "handle": "AnimalWondersMontana"
+  },
+  {
+    "category": "animals",
+    "handle": "Audubon"
+  },
+  {
+    "category": "animals",
+    "handle": "bbcearth"
+  },
+  {
+    "category": "animals",
+    "handle": "BBCEarthUnplugged"
+  },
+  {
+    "category": "animals",
+    "handle": "BBCWildlife"
+  },
+  {
+    "category": "animals",
+    "handle": "BraveWilderness"
+  },
+  {
+    "category": "animals",
+    "handle": "BrookfieldZoo"
+  },
+  {
+    "category": "animals",
+    "handle": "Cats"
+  },
+  {
+    "category": "animals",
+    "handle": "CincinnatiZoo"
+  },
+  {
+    "category": "animals",
+    "handle": "CoyotePeterson"
+  },
+  {
+    "category": "animals",
+    "handle": "Discovery"
+  },
+  {
+    "category": "animals",
+    "handle": "DiscoveryWild"
+  },
+  {
+    "category": "animals",
+    "handle": "DodoKids"
+  },
+  {
+    "category": "animals",
+    "handle": "Dogs"
+  },
+  {
+    "category": "animals",
+    "handle": "FloridaAquarium"
+  },
+  {
+    "category": "animals",
+    "handle": "GeorgiaAquarium"
+  },
+  {
+    "category": "animals",
+    "handle": "GoPro"
+  },
+  {
+    "category": "animals",
+    "handle": "GoProAwards"
+  },
+  {
+    "category": "animals",
+    "handle": "ifaw"
+  },
+  {
+    "category": "animals",
+    "handle": "iPanda"
+  },
+  {
+    "category": "animals",
+    "handle": "JacksonGalaxy"
+  },
+  {
+    "category": "animals",
+    "handle": "Jiffpom"
+  },
+  {
+    "category": "animals",
+    "handle": "JuniperMink"
+  },
+  {
+    "category": "animals",
+    "handle": "Kittens"
+  },
+  {
+    "category": "animals",
+    "handle": "KritterKlub"
+  },
+  {
+    "category": "animals",
+    "handle": "LatestSightings"
+  },
+  {
+    "category": "animals",
+    "handle": "LoveNature"
+  },
+  {
+    "category": "animals",
+    "handle": "mayapolarbear"
+  },
+  {
+    "category": "animals",
+    "handle": "MontereyBayAquarium"
+  },
+  {
+    "category": "animals",
+    "handle": "MyCatFromHell"
+  },
+  {
+    "category": "animals",
+    "handle": "NatGeo"
+  },
+  {
+    "category": "animals",
+    "handle": "NatGeoAnimals"
+  },
+  {
+    "category": "animals",
+    "handle": "NatGeoKids"
+  },
+  {
+    "category": "animals",
+    "handle": "NatGeoWild"
+  },
+  {
+    "category": "animals",
+    "handle": "NewEnglandAquarium"
+  },
+  {
+    "category": "animals",
+    "handle": "NinjaKitten"
+  },
+  {
+    "category": "animals",
+    "handle": "Paws"
+  },
+  {
+    "category": "animals",
+    "handle": "Petco"
+  },
+  {
+    "category": "animals",
+    "handle": "PetSmart"
+  },
+  {
+    "category": "animals",
+    "handle": "RescuedAnimals"
+  },
+  {
+    "category": "animals",
+    "handle": "SafariGold"
+  },
+  {
+    "category": "animals",
+    "handle": "SanDiegoZoo"
+  },
+  {
+    "category": "animals",
+    "handle": "SheddAquarium"
+  },
+  {
+    "category": "animals",
+    "handle": "Smithsonian"
+  },
+  {
+    "category": "animals",
+    "handle": "SmithsonianChannel"
+  },
+  {
+    "category": "animals",
+    "handle": "ThatLittlePuff"
+  },
+  {
+    "category": "animals",
+    "handle": "TheCatHouse"
+  },
+  {
+    "category": "animals",
+    "handle": "TheDodo"
+  },
+  {
+    "category": "animals",
+    "handle": "TheDodoEE"
+  },
+  {
+    "category": "animals",
+    "handle": "TheDodoKids"
+  },
+  {
+    "category": "animals",
+    "handle": "ThePetCollective"
+  },
+  {
+    "category": "animals",
+    "handle": "TheSecretLifeOf"
+  },
+  {
+    "category": "animals",
+    "handle": "TheWild"
+  },
+  {
+    "category": "animals",
+    "handle": "WildBoys"
+  },
+  {
+    "category": "animals",
+    "handle": "wildlifeconservation"
+  },
+  {
+    "category": "animals",
+    "handle": "WWF"
+  },
+  {
+    "category": "animals",
+    "handle": "zefrank1"
+  },
+  {
+    "category": "baseball",
+    "handle": "Angels"
+  },
+  {
+    "category": "baseball",
+    "handle": "Astros"
+  },
+  {
+    "category": "baseball",
+    "handle": "Athletics"
+  },
+  {
+    "category": "baseball",
+    "handle": "BaseballHall"
+  },
+  {
+    "category": "baseball",
+    "handle": "BlueJays"
+  },
+  {
+    "category": "baseball",
+    "handle": "Braves"
+  },
+  {
+    "category": "baseball",
+    "handle": "Brewers"
+  },
+  {
+    "category": "baseball",
+    "handle": "Cardinals"
+  },
+  {
+    "category": "baseball",
+    "handle": "Cubs"
+  },
+  {
+    "category": "baseball",
+    "handle": "Cut4"
+  },
+  {
+    "category": "baseball",
+    "handle": "Dbacks"
+  },
+  {
+    "category": "baseball",
+    "handle": "Dodgers"
+  },
+  {
+    "category": "baseball",
+    "handle": "Giants"
+  },
+  {
+    "category": "baseball",
+    "handle": "Guardians"
+  },
+  {
+    "category": "baseball",
+    "handle": "LittleLeagueIntl"
+  },
+  {
+    "category": "baseball",
+    "handle": "Mariners"
+  },
+  {
+    "category": "baseball",
+    "handle": "Marlins"
+  },
+  {
+    "category": "baseball",
+    "handle": "Mets"
+  },
+  {
+    "category": "baseball",
+    "handle": "MiLB"
+  },
+  {
+    "category": "baseball",
+    "handle": "MLB"
+  },
+  {
+    "category": "baseball",
+    "handle": "MLBJapan"
+  },
+  {
+    "category": "baseball",
+    "handle": "MLBMexico"
+  },
+  {
+    "category": "baseball",
+    "handle": "MLBNetwork"
+  },
+  {
+    "category": "baseball",
+    "handle": "mlbpipe"
+  },
+  {
+    "category": "baseball",
+    "handle": "Nationals"
+  },
+  {
+    "category": "baseball",
+    "handle": "Orioles"
+  },
+  {
+    "category": "baseball",
+    "handle": "Padres"
+  },
+  {
+    "category": "baseball",
+    "handle": "Phillies"
+  },
+  {
+    "category": "baseball",
+    "handle": "Pirates"
+  },
+  {
+    "category": "baseball",
+    "handle": "Rangers"
+  },
+  {
+    "category": "baseball",
+    "handle": "RaysBaseball"
+  },
+  {
+    "category": "baseball",
+    "handle": "Reds"
+  },
+  {
+    "category": "baseball",
+    "handle": "RedSox"
+  },
+  {
+    "category": "baseball",
+    "handle": "Rockies"
+  },
+  {
+    "category": "baseball",
+    "handle": "Royals"
+  },
+  {
+    "category": "baseball",
+    "handle": "themlbnetwork"
+  },
+  {
+    "category": "baseball",
+    "handle": "Twins"
+  },
+  {
+    "category": "baseball",
+    "handle": "whitesox"
+  },
+  {
+    "category": "baseball",
+    "handle": "worldbaseballclassic"
+  },
+  {
+    "category": "baseball",
+    "handle": "Yankees"
+  },
+  {
+    "category": "cars",
+    "handle": "AlfaRomeo"
+  },
+  {
+    "category": "cars",
+    "handle": "AlpineF1Team"
+  },
+  {
+    "category": "cars",
+    "handle": "AstonMartin"
+  },
+  {
+    "category": "cars",
+    "handle": "AstonMartinOfficial"
+  },
+  {
+    "category": "cars",
+    "handle": "Audi"
+  },
+  {
+    "category": "cars",
+    "handle": "audisport"
+  },
+  {
+    "category": "cars",
+    "handle": "autoevolution"
+  },
+  {
+    "category": "cars",
+    "handle": "BBCTopGear"
+  },
+  {
+    "category": "cars",
+    "handle": "BentleyMotors"
+  },
+  {
+    "category": "cars",
+    "handle": "BMW"
+  },
+  {
+    "category": "cars",
+    "handle": "BMWUSA"
+  },
+  {
+    "category": "cars",
+    "handle": "Bugatti"
+  },
+  {
+    "category": "cars",
+    "handle": "Cadillac"
+  },
+  {
+    "category": "cars",
+    "handle": "caranddriver"
+  },
+  {
+    "category": "cars",
+    "handle": "CarThrottle"
+  },
+  {
+    "category": "cars",
+    "handle": "Carwow"
+  },
+  {
+    "category": "cars",
+    "handle": "Chevrolet"
+  },
+  {
+    "category": "cars",
+    "handle": "Citroen"
+  },
+  {
+    "category": "cars",
+    "handle": "DonutMedia"
+  },
+  {
+    "category": "cars",
+    "handle": "DougDeMuro"
+  },
+  {
+    "category": "cars",
+    "handle": "Edmunds"
+  },
+  {
+    "category": "cars",
+    "handle": "EngineeringExplained"
+  },
+  {
+    "category": "cars",
+    "handle": "F1"
+  },
+  {
+    "category": "cars",
+    "handle": "Ferrari"
+  },
+  {
+    "category": "cars",
+    "handle": "FerrariOfficial"
+  },
+  {
+    "category": "cars",
+    "handle": "FIA"
+  },
+  {
+    "category": "cars",
+    "handle": "Fiat"
+  },
+  {
+    "category": "cars",
+    "handle": "FIAWec"
+  },
+  {
+    "category": "cars",
+    "handle": "Ford"
+  },
+  {
+    "category": "cars",
+    "handle": "formula1"
+  },
+  {
+    "category": "cars",
+    "handle": "FormulaE"
+  },
+  {
+    "category": "cars",
+    "handle": "GMC"
+  },
+  {
+    "category": "cars",
+    "handle": "GoodwoodFestival"
+  },
+  {
+    "category": "cars",
+    "handle": "GordonMurray"
+  },
+  {
+    "category": "cars",
+    "handle": "HaasF1Team"
+  },
+  {
+    "category": "cars",
+    "handle": "Honda"
+  },
+  {
+    "category": "cars",
+    "handle": "HondaRacing"
+  },
+  {
+    "category": "cars",
+    "handle": "Hyundai"
+  },
+  {
+    "category": "cars",
+    "handle": "IndyCar"
+  },
+  {
+    "category": "cars",
+    "handle": "Jaguar"
+  },
+  {
+    "category": "cars",
+    "handle": "Jeep"
+  },
+  {
+    "category": "cars",
+    "handle": "Kia"
+  },
+  {
+    "category": "cars",
+    "handle": "Koenigsegg"
+  },
+  {
+    "category": "cars",
+    "handle": "Lamborghini"
+  },
+  {
+    "category": "cars",
+    "handle": "LandRover"
+  },
+  {
+    "category": "cars",
+    "handle": "Lincoln"
+  },
+  {
+    "category": "cars",
+    "handle": "LucidMotors"
+  },
+  {
+    "category": "cars",
+    "handle": "Maserati"
+  },
+  {
+    "category": "cars",
+    "handle": "MazdaUSA"
+  },
+  {
+    "category": "cars",
+    "handle": "McLaren"
+  },
+  {
+    "category": "cars",
+    "handle": "McLarenAutomotive"
+  },
+  {
+    "category": "cars",
+    "handle": "McLarenF1"
+  },
+  {
+    "category": "cars",
+    "handle": "MercedesAMG"
+  },
+  {
+    "category": "cars",
+    "handle": "MercedesAMGF1"
+  },
+  {
+    "category": "cars",
+    "handle": "MercedesBenz"
+  },
+  {
+    "category": "cars",
+    "handle": "MotoGP"
+  },
+  {
+    "category": "cars",
+    "handle": "MotorTrend"
+  },
+  {
+    "category": "cars",
+    "handle": "NASCAR"
+  },
+  {
+    "category": "cars",
+    "handle": "Nissan"
+  },
+  {
+    "category": "cars",
+    "handle": "Pagani"
+  },
+  {
+    "category": "cars",
+    "handle": "PEUGEOT"
+  },
+  {
+    "category": "cars",
+    "handle": "Polestar"
+  },
+  {
+    "category": "cars",
+    "handle": "Porsche"
+  },
+  {
+    "category": "cars",
+    "handle": "Porscheofficial"
+  },
+  {
+    "category": "cars",
+    "handle": "RamTrucks"
+  },
+  {
+    "category": "cars",
+    "handle": "RedBullRacing"
+  },
+  {
+    "category": "cars",
+    "handle": "Rimac"
+  },
+  {
+    "category": "cars",
+    "handle": "Rivian"
+  },
+  {
+    "category": "cars",
+    "handle": "RoadandTrack"
+  },
+  {
+    "category": "cars",
+    "handle": "RollsRoyce"
+  },
+  {
+    "category": "cars",
+    "handle": "savagegeese"
+  },
+  {
+    "category": "cars",
+    "handle": "ScuderiaFerrari"
+  },
+  {
+    "category": "cars",
+    "handle": "Subaru"
+  },
+  {
+    "category": "cars",
+    "handle": "SupercarBlondie"
+  },
+  {
+    "category": "cars",
+    "handle": "Tesla"
+  },
+  {
+    "category": "cars",
+    "handle": "TheLateBrakeShow"
+  },
+  {
+    "category": "cars",
+    "handle": "TheStraightPipes"
+  },
+  {
+    "category": "cars",
+    "handle": "ThrottleHouse"
+  },
+  {
+    "category": "cars",
+    "handle": "TopGear"
+  },
+  {
+    "category": "cars",
+    "handle": "TopGearAmerica"
+  },
+  {
+    "category": "cars",
+    "handle": "Toyota"
+  },
+  {
+    "category": "cars",
+    "handle": "ToyotaGazooRacing"
+  },
+  {
+    "category": "cars",
+    "handle": "Volkswagen"
+  },
+  {
+    "category": "cars",
+    "handle": "VolvoCars"
+  },
+  {
+    "category": "cars",
+    "handle": "WilliamsRacing"
+  },
+  {
+    "category": "cars",
+    "handle": "WRC"
+  },
+  {
+    "category": "education",
+    "handle": "AMNH"
+  },
+  {
+    "category": "education",
+    "handle": "AmoebaSisters"
+  },
+  {
+    "category": "education",
+    "handle": "BigThink"
+  },
+  {
+    "category": "education",
+    "handle": "Britannica"
+  },
+  {
+    "category": "education",
+    "handle": "BritishMuseum"
+  },
+  {
+    "category": "education",
+    "handle": "Caltech"
+  },
+  {
+    "category": "education",
+    "handle": "CambridgeUniversity"
+  },
+  {
+    "category": "education",
+    "handle": "crashcourse"
+  },
+  {
+    "category": "education",
+    "handle": "CrashCourseKids"
+  },
+  {
+    "category": "education",
+    "handle": "Eons"
+  },
+  {
+    "category": "education",
+    "handle": "ExtraCredits"
+  },
+  {
+    "category": "education",
+    "handle": "ExtraHistory"
+  },
+  {
+    "category": "education",
+    "handle": "Guggenheim"
+  },
+  {
+    "category": "education",
+    "handle": "Harvard"
+  },
+  {
+    "category": "education",
+    "handle": "History"
+  },
+  {
+    "category": "education",
+    "handle": "HistoryChannel"
+  },
+  {
+    "category": "education",
+    "handle": "khanacademy"
+  },
+  {
+    "category": "education",
+    "handle": "KhanAcademySam"
+  },
+  {
+    "category": "education",
+    "handle": "LibraryOfCongress"
+  },
+  {
+    "category": "education",
+    "handle": "MicrosoftResearch"
+  },
+  {
+    "category": "education",
+    "handle": "MIT"
+  },
+  {
+    "category": "education",
+    "handle": "MITocw"
+  },
+  {
+    "category": "education",
+    "handle": "MoMA"
+  },
+  {
+    "category": "education",
+    "handle": "NatGeoEducation"
+  },
+  {
+    "category": "education",
+    "handle": "NationalArchives"
+  },
+  {
+    "category": "education",
+    "handle": "NationalGeographic"
+  },
+  {
+    "category": "education",
+    "handle": "NationalGeographicEdu"
+  },
+  {
+    "category": "education",
+    "handle": "Origins"
+  },
+  {
+    "category": "education",
+    "handle": "OverSimplified"
+  },
+  {
+    "category": "education",
+    "handle": "OxfordUniversity"
+  },
+  {
+    "category": "education",
+    "handle": "PBS"
+  },
+  {
+    "category": "education",
+    "handle": "pbsdigitalstudios"
+  },
+  {
+    "category": "education",
+    "handle": "PBSEons"
+  },
+  {
+    "category": "education",
+    "handle": "PBSOrigins"
+  },
+  {
+    "category": "education",
+    "handle": "ProfessorDaveExplains"
+  },
+  {
+    "category": "education",
+    "handle": "SimpleHistory"
+  },
+  {
+    "category": "education",
+    "handle": "SmithsonianNMNH"
+  },
+  {
+    "category": "education",
+    "handle": "StandupMaths"
+  },
+  {
+    "category": "education",
+    "handle": "Stanford"
+  },
+  {
+    "category": "education",
+    "handle": "Tate"
+  },
+  {
+    "category": "education",
+    "handle": "TEDTalks"
+  },
+  {
+    "category": "education",
+    "handle": "TEDxTalks"
+  },
+  {
+    "category": "education",
+    "handle": "TheMet"
+  },
+  {
+    "category": "food",
+    "handle": "AdamRagusea"
+  },
+  {
+    "category": "food",
+    "handle": "AlexFrenchGuyCooking"
+  },
+  {
+    "category": "food",
+    "handle": "Allrecipes"
+  },
+  {
+    "category": "food",
+    "handle": "AmericasTestKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "BabishCulinaryUniverse"
+  },
+  {
+    "category": "food",
+    "handle": "BATestKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "BestEverFoodReviewShow"
+  },
+  {
+    "category": "food",
+    "handle": "BingingWithBabish"
+  },
+  {
+    "category": "food",
+    "handle": "bonappetit"
+  },
+  {
+    "category": "food",
+    "handle": "BrianLagerstrom"
+  },
+  {
+    "category": "food",
+    "handle": "ChefJet"
+  },
+  {
+    "category": "food",
+    "handle": "ChineseCookingDemystified"
+  },
+  {
+    "category": "food",
+    "handle": "CupcakeJemma"
+  },
+  {
+    "category": "food",
+    "handle": "EthanChlebowski"
+  },
+  {
+    "category": "food",
+    "handle": "Food52"
+  },
+  {
+    "category": "food",
+    "handle": "FoodInsider"
+  },
+  {
+    "category": "food",
+    "handle": "FoodNetwork"
+  },
+  {
+    "category": "food",
+    "handle": "GialloZafferano"
+  },
+  {
+    "category": "food",
+    "handle": "HebbarsKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "HowToCookThat"
+  },
+  {
+    "category": "food",
+    "handle": "InsiderFood"
+  },
+  {
+    "category": "food",
+    "handle": "ItaliaSquisita"
+  },
+  {
+    "category": "food",
+    "handle": "JamieOliver"
+  },
+  {
+    "category": "food",
+    "handle": "JoshuaWeissman"
+  },
+  {
+    "category": "food",
+    "handle": "JunsKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "KabitasKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "LauraInTheKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "Maangchi"
+  },
+  {
+    "category": "food",
+    "handle": "MarionsKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "MarkWiens"
+  },
+  {
+    "category": "food",
+    "handle": "MarthaStewart"
+  },
+  {
+    "category": "food",
+    "handle": "MiddleEats"
+  },
+  {
+    "category": "food",
+    "handle": "MyCupcakeAddiction"
+  },
+  {
+    "category": "food",
+    "handle": "MythicalKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "NatashasKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "NickDiGiovanni"
+  },
+  {
+    "category": "food",
+    "handle": "NishaMadhulika"
+  },
+  {
+    "category": "food",
+    "handle": "NYTCooking"
+  },
+  {
+    "category": "food",
+    "handle": "PreppyKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "ProHomeCooks"
+  },
+  {
+    "category": "food",
+    "handle": "RanveerBrar"
+  },
+  {
+    "category": "food",
+    "handle": "RecipeTinEats"
+  },
+  {
+    "category": "food",
+    "handle": "RosannaPansino"
+  },
+  {
+    "category": "food",
+    "handle": "SamTheCookingGuy"
+  },
+  {
+    "category": "food",
+    "handle": "SanjeevKapoorKitchen"
+  },
+  {
+    "category": "food",
+    "handle": "SeonkyoungLongest"
+  },
+  {
+    "category": "food",
+    "handle": "SeriousEats"
+  },
+  {
+    "category": "food",
+    "handle": "SortedFood"
+  },
+  {
+    "category": "food",
+    "handle": "tasty"
+  },
+  {
+    "category": "food",
+    "handle": "TastyVegetarian"
+  },
+  {
+    "category": "food",
+    "handle": "TheFoodRanger"
+  },
+  {
+    "category": "food",
+    "handle": "TheKoreanVegan"
+  },
+  {
+    "category": "food",
+    "handle": "Townsends"
+  },
+  {
+    "category": "food",
+    "handle": "VillageCookingChannel"
+  },
+  {
+    "category": "food",
+    "handle": "WashingtonPostFood"
+  },
+  {
+    "category": "food",
+    "handle": "WolfGangPuck"
+  },
+  {
+    "category": "food",
+    "handle": "YourFoodLab"
+  },
+  {
+    "category": "food",
+    "handle": "YouSuckAtCooking"
+  },
+  {
+    "category": "funny",
+    "handle": "Abide"
+  },
+  {
+    "category": "funny",
+    "handle": "afv"
+  },
+  {
+    "category": "funny",
+    "handle": "AFVOfficial"
+  },
+  {
+    "category": "funny",
+    "handle": "Airrack"
+  },
+  {
+    "category": "funny",
+    "handle": "AlanBecker"
+  },
+  {
+    "category": "funny",
+    "handle": "AmericaFunniestHomeVideos"
+  },
+  {
+    "category": "funny",
+    "handle": "BeastPhilanthropy"
+  },
+  {
+    "category": "funny",
+    "handle": "BeastReacts"
+  },
+  {
+    "category": "funny",
+    "handle": "BrailleSkateboarding"
+  },
+  {
+    "category": "funny",
+    "handle": "BYUtv"
+  },
+  {
+    "category": "funny",
+    "handle": "DharMann"
+  },
+  {
+    "category": "funny",
+    "handle": "DharMannStudios"
+  },
+  {
+    "category": "funny",
+    "handle": "DudePerfect"
+  },
+  {
+    "category": "funny",
+    "handle": "DudePerfectPlus"
+  },
+  {
+    "category": "funny",
+    "handle": "FailArmy"
+  },
+  {
+    "category": "funny",
+    "handle": "GiantFood"
+  },
+  {
+    "category": "funny",
+    "handle": "HowRidiculous"
+  },
+  {
+    "category": "funny",
+    "handle": "HowRidiculousShorts"
+  },
+  {
+    "category": "funny",
+    "handle": "JukinVideo"
+  },
+  {
+    "category": "funny",
+    "handle": "justforlaughs"
+  },
+  {
+    "category": "funny",
+    "handle": "JustForLaughsGags"
+  },
+  {
+    "category": "funny",
+    "handle": "MoreMrBeast"
+  },
+  {
+    "category": "funny",
+    "handle": "MrBeast"
+  },
+  {
+    "category": "funny",
+    "handle": "MrBeastShorts"
+  },
+  {
+    "category": "funny",
+    "handle": "NitroCircus"
+  },
+  {
+    "category": "funny",
+    "handle": "PeopleAreAwesome"
+  },
+  {
+    "category": "funny",
+    "handle": "Rekt"
+  },
+  {
+    "category": "funny",
+    "handle": "RyanTrahan"
+  },
+  {
+    "category": "funny",
+    "handle": "slomoguys"
+  },
+  {
+    "category": "funny",
+    "handle": "StudioC"
+  },
+  {
+    "category": "funny",
+    "handle": "ThatsAmazing"
+  },
+  {
+    "category": "funny",
+    "handle": "TheColinAndSamir"
+  },
+  {
+    "category": "funny",
+    "handle": "TheFabios"
+  },
+  {
+    "category": "funny",
+    "handle": "TheHoldernessFamily"
+  },
+  {
+    "category": "funny",
+    "handle": "TheLaughFactory"
+  },
+  {
+    "category": "funny",
+    "handle": "TheOdd1sOut"
+  },
+  {
+    "category": "funny",
+    "handle": "TheSlowMoGuys"
+  },
+  {
+    "category": "funny",
+    "handle": "VineClips"
+  },
+  {
+    "category": "funny",
+    "handle": "WatchCutVideo"
+  },
+  {
+    "category": "funny",
+    "handle": "ZachDFilms"
+  },
+  {
+    "category": "funny",
+    "handle": "zachking"
+  },
+  {
+    "category": "gaming",
+    "handle": "2K"
+  },
+  {
+    "category": "gaming",
+    "handle": "A6d"
+  },
+  {
+    "category": "gaming",
+    "handle": "AdoptMeRoblox"
+  },
+  {
+    "category": "gaming",
+    "handle": "AliA"
+  },
+  {
+    "category": "gaming",
+    "handle": "AmongUs"
+  },
+  {
+    "category": "gaming",
+    "handle": "AnimalCrossing"
+  },
+  {
+    "category": "gaming",
+    "handle": "Aphmau"
+  },
+  {
+    "category": "gaming",
+    "handle": "AphmauVODs"
+  },
+  {
+    "category": "gaming",
+    "handle": "BrawlStars"
+  },
+  {
+    "category": "gaming",
+    "handle": "BrawlStarsOfficial"
+  },
+  {
+    "category": "gaming",
+    "handle": "CaptainSparklez"
+  },
+  {
+    "category": "gaming",
+    "handle": "ClashMini"
+  },
+  {
+    "category": "gaming",
+    "handle": "ClashofClans"
+  },
+  {
+    "category": "gaming",
+    "handle": "ClashRoyale"
+  },
+  {
+    "category": "gaming",
+    "handle": "Cubfan135"
+  },
+  {
+    "category": "gaming",
+    "handle": "DanTDM"
+  },
+  {
+    "category": "gaming",
+    "handle": "EA"
+  },
+  {
+    "category": "gaming",
+    "handle": "easports"
+  },
+  {
+    "category": "gaming",
+    "handle": "EASportsFC"
+  },
+  {
+    "category": "gaming",
+    "handle": "epicgames"
+  },
+  {
+    "category": "gaming",
+    "handle": "EpicGamesOfficial"
+  },
+  {
+    "category": "gaming",
+    "handle": "EthosLab"
+  },
+  {
+    "category": "gaming",
+    "handle": "FallGuys"
+  },
+  {
+    "category": "gaming",
+    "handle": "Fortnite"
+  },
+  {
+    "category": "gaming",
+    "handle": "FortniteGame"
+  },
+  {
+    "category": "gaming",
+    "handle": "Fresh"
+  },
+  {
+    "category": "gaming",
+    "handle": "GameSpot"
+  },
+  {
+    "category": "gaming",
+    "handle": "gamespotvideo"
+  },
+  {
+    "category": "gaming",
+    "handle": "GameTheory"
+  },
+  {
+    "category": "gaming",
+    "handle": "GeminiTay"
+  },
+  {
+    "category": "gaming",
+    "handle": "GeminiTayPearls"
+  },
+  {
+    "category": "gaming",
+    "handle": "GenshinImpact"
+  },
+  {
+    "category": "gaming",
+    "handle": "GoodTimesWithScar"
+  },
+  {
+    "category": "gaming",
+    "handle": "Grian"
+  },
+  {
+    "category": "gaming",
+    "handle": "GTLive"
+  },
+  {
+    "category": "gaming",
+    "handle": "HayDay"
+  },
+  {
+    "category": "gaming",
+    "handle": "Hoyoverse"
+  },
+  {
+    "category": "gaming",
+    "handle": "iBallisticSquid"
+  },
+  {
+    "category": "gaming",
+    "handle": "IGN"
+  },
+  {
+    "category": "gaming",
+    "handle": "IGNEntertainment"
+  },
+  {
+    "category": "gaming",
+    "handle": "IGNGameplay"
+  },
+  {
+    "category": "gaming",
+    "handle": "impulseSV"
+  },
+  {
+    "category": "gaming",
+    "handle": "innersloth"
+  },
+  {
+    "category": "gaming",
+    "handle": "KISCHofficial"
+  },
+  {
+    "category": "gaming",
+    "handle": "Lachlan"
+  },
+  {
+    "category": "gaming",
+    "handle": "LDShadowLady"
+  },
+  {
+    "category": "gaming",
+    "handle": "leagueoflegends"
+  },
+  {
+    "category": "gaming",
+    "handle": "LEGO"
+  },
+  {
+    "category": "gaming",
+    "handle": "LEGOgaming"
+  },
+  {
+    "category": "gaming",
+    "handle": "MarioNintendo"
+  },
+  {
+    "category": "gaming",
+    "handle": "Minecraft"
+  },
+  {
+    "category": "gaming",
+    "handle": "MinecraftJava"
+  },
+  {
+    "category": "gaming",
+    "handle": "MojangStudios"
+  },
+  {
+    "category": "gaming",
+    "handle": "MrBeastGaming"
+  },
+  {
+    "category": "gaming",
+    "handle": "MumboJumbo"
+  },
+  {
+    "category": "gaming",
+    "handle": "NBA2K"
+  },
+  {
+    "category": "gaming",
+    "handle": "Ninja"
+  },
+  {
+    "category": "gaming",
+    "handle": "Nintendo"
+  },
+  {
+    "category": "gaming",
+    "handle": "NintendoAmerica"
+  },
+  {
+    "category": "gaming",
+    "handle": "NintendoUK"
+  },
+  {
+    "category": "gaming",
+    "handle": "PearlescentMoon"
+  },
+  {
+    "category": "gaming",
+    "handle": "PlayStation"
+  },
+  {
+    "category": "gaming",
+    "handle": "PlayStationAccess"
+  },
+  {
+    "category": "gaming",
+    "handle": "Pokemon"
+  },
+  {
+    "category": "gaming",
+    "handle": "PokemonKidsTV"
+  },
+  {
+    "category": "gaming",
+    "handle": "PokemonTCG"
+  },
+  {
+    "category": "gaming",
+    "handle": "PopularMMOs"
+  },
+  {
+    "category": "gaming",
+    "handle": "Preston"
+  },
+  {
+    "category": "gaming",
+    "handle": "PrestonPlayz"
+  },
+  {
+    "category": "gaming",
+    "handle": "Psyonix"
+  },
+  {
+    "category": "gaming",
+    "handle": "rendog"
+  },
+  {
+    "category": "gaming",
+    "handle": "RiotGames"
+  },
+  {
+    "category": "gaming",
+    "handle": "Roblox"
+  },
+  {
+    "category": "gaming",
+    "handle": "RobloxDeveloper"
+  },
+  {
+    "category": "gaming",
+    "handle": "RobloxOfficial"
+  },
+  {
+    "category": "gaming",
+    "handle": "RocketLeague"
+  },
+  {
+    "category": "gaming",
+    "handle": "Smallishbeans"
+  },
+  {
+    "category": "gaming",
+    "handle": "SSundee"
+  },
+  {
+    "category": "gaming",
+    "handle": "stampylonghead"
+  },
+  {
+    "category": "gaming",
+    "handle": "Supercell"
+  },
+  {
+    "category": "gaming",
+    "handle": "SupercellOfficial"
+  },
+  {
+    "category": "gaming",
+    "handle": "SuperSmashBrosUltimate"
+  },
+  {
+    "category": "gaming",
+    "handle": "TangoTek"
+  },
+  {
+    "category": "gaming",
+    "handle": "TFUENo"
+  },
+  {
+    "category": "gaming",
+    "handle": "TheDiamondMinecart"
+  },
+  {
+    "category": "gaming",
+    "handle": "TheFilmTheorist"
+  },
+  {
+    "category": "gaming",
+    "handle": "TheFoodTheorists"
+  },
+  {
+    "category": "gaming",
+    "handle": "TheGameTheorists"
+  },
+  {
+    "category": "gaming",
+    "handle": "ThePokemonCompany"
+  },
+  {
+    "category": "gaming",
+    "handle": "Thinknoodles"
+  },
+  {
+    "category": "gaming",
+    "handle": "TypicalGamer"
+  },
+  {
+    "category": "gaming",
+    "handle": "Unspeakable"
+  },
+  {
+    "category": "gaming",
+    "handle": "UnspeakableGaming"
+  },
+  {
+    "category": "gaming",
+    "handle": "VintageBeef"
+  },
+  {
+    "category": "gaming",
+    "handle": "Xbox"
+  },
+  {
+    "category": "gaming",
+    "handle": "XboxGameStudios"
+  },
+  {
+    "category": "gaming",
+    "handle": "Zelda"
+  },
+  {
+    "category": "golf",
+    "handle": "2ndSwingGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "adidasGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "AustOpenGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "BryanBros"
+  },
+  {
+    "category": "golf",
+    "handle": "CallawayGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "ClevelandGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "CobraGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "DPWorldTour"
+  },
+  {
+    "category": "golf",
+    "handle": "FootJoy"
+  },
+  {
+    "category": "golf",
+    "handle": "GMGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "GOLF"
+  },
+  {
+    "category": "golf",
+    "handle": "GolfChannel"
+  },
+  {
+    "category": "golf",
+    "handle": "GolfDigest"
+  },
+  {
+    "category": "golf",
+    "handle": "GolfWRX"
+  },
+  {
+    "category": "golf",
+    "handle": "GoodGood"
+  },
+  {
+    "category": "golf",
+    "handle": "GrantHorvatGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "LetGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "LIVGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "LPGA"
+  },
+  {
+    "category": "golf",
+    "handle": "Masters"
+  },
+  {
+    "category": "golf",
+    "handle": "MeAndMyGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "Oakley"
+  },
+  {
+    "category": "golf",
+    "handle": "PeterFinchGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "PGA"
+  },
+  {
+    "category": "golf",
+    "handle": "PGAChampionship"
+  },
+  {
+    "category": "golf",
+    "handle": "PGAofAmerica"
+  },
+  {
+    "category": "golf",
+    "handle": "PGATOUR"
+  },
+  {
+    "category": "golf",
+    "handle": "PING"
+  },
+  {
+    "category": "golf",
+    "handle": "PlayersChampionship"
+  },
+  {
+    "category": "golf",
+    "handle": "PumaGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "RBCHeritage"
+  },
+  {
+    "category": "golf",
+    "handle": "RickShielsPGA"
+  },
+  {
+    "category": "golf",
+    "handle": "Rolex"
+  },
+  {
+    "category": "golf",
+    "handle": "RyderCup"
+  },
+  {
+    "category": "golf",
+    "handle": "ScratchGolfSociety"
+  },
+  {
+    "category": "golf",
+    "handle": "SolheimCup"
+  },
+  {
+    "category": "golf",
+    "handle": "SrixonGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "TaylorMadeGolf"
+  },
+  {
+    "category": "golf",
+    "handle": "TheOpen"
+  },
+  {
+    "category": "golf",
+    "handle": "Titleist"
+  },
+  {
+    "category": "golf",
+    "handle": "TruistChampionship"
+  },
+  {
+    "category": "golf",
+    "handle": "TXGstudio"
+  },
+  {
+    "category": "golf",
+    "handle": "USGA"
+  },
+  {
+    "category": "music",
+    "handle": "AGT"
+  },
+  {
+    "category": "music",
+    "handle": "AGTChampions"
+  },
+  {
+    "category": "music",
+    "handle": "AmericanIdol"
+  },
+  {
+    "category": "music",
+    "handle": "AmericasGotTalent"
+  },
+  {
+    "category": "music",
+    "handle": "AndreaBocelli"
+  },
+  {
+    "category": "music",
+    "handle": "Audiomachine"
+  },
+  {
+    "category": "music",
+    "handle": "BBCProms"
+  },
+  {
+    "category": "music",
+    "handle": "BerlinPhilharmoniker"
+  },
+  {
+    "category": "music",
+    "handle": "BGT"
+  },
+  {
+    "category": "music",
+    "handle": "BritainsGotTalent"
+  },
+  {
+    "category": "music",
+    "handle": "CarnegieHall"
+  },
+  {
+    "category": "music",
+    "handle": "CelineDion"
+  },
+  {
+    "category": "music",
+    "handle": "CinematicSound"
+  },
+  {
+    "category": "music",
+    "handle": "ClassicFM"
+  },
+  {
+    "category": "music",
+    "handle": "DancingWithTheStars"
+  },
+  {
+    "category": "music",
+    "handle": "DisneyAnimation"
+  },
+  {
+    "category": "music",
+    "handle": "Disneyland"
+  },
+  {
+    "category": "music",
+    "handle": "DisneyMusic"
+  },
+  {
+    "category": "music",
+    "handle": "DisneyMusicVEVO"
+  },
+  {
+    "category": "music",
+    "handle": "DisneyParks"
+  },
+  {
+    "category": "music",
+    "handle": "DreamWorksInc"
+  },
+  {
+    "category": "music",
+    "handle": "fallontonight"
+  },
+  {
+    "category": "music",
+    "handle": "GRAMMYs"
+  },
+  {
+    "category": "music",
+    "handle": "HamiltonMusical"
+  },
+  {
+    "category": "music",
+    "handle": "HansZimmer"
+  },
+  {
+    "category": "music",
+    "handle": "Illumination"
+  },
+  {
+    "category": "music",
+    "handle": "IlluminationEntertainment"
+  },
+  {
+    "category": "music",
+    "handle": "JohnWilliams"
+  },
+  {
+    "category": "music",
+    "handle": "KennedyCenter"
+  },
+  {
+    "category": "music",
+    "handle": "Lin_Manuel"
+  },
+  {
+    "category": "music",
+    "handle": "LindseyStirling"
+  },
+  {
+    "category": "music",
+    "handle": "LudovicoEinaudi"
+  },
+  {
+    "category": "music",
+    "handle": "MetropolitanOpera"
+  },
+  {
+    "category": "music",
+    "handle": "NBCsTheVoice"
+  },
+  {
+    "category": "music",
+    "handle": "Oscars"
+  },
+  {
+    "category": "music",
+    "handle": "PeacefulPiano"
+  },
+  {
+    "category": "music",
+    "handle": "Pentatonix"
+  },
+  {
+    "category": "music",
+    "handle": "Pixar"
+  },
+  {
+    "category": "music",
+    "handle": "PixarShorts"
+  },
+  {
+    "category": "music",
+    "handle": "PostmodernJukebox"
+  },
+  {
+    "category": "music",
+    "handle": "PTXofficial"
+  },
+  {
+    "category": "music",
+    "handle": "RecordingAcademy"
+  },
+  {
+    "category": "music",
+    "handle": "RelaxingMusic"
+  },
+  {
+    "category": "music",
+    "handle": "RoyalOperaHouse"
+  },
+  {
+    "category": "music",
+    "handle": "SonyAnimation"
+  },
+  {
+    "category": "music",
+    "handle": "SYTYCD"
+  },
+  {
+    "category": "music",
+    "handle": "TheAcademy"
+  },
+  {
+    "category": "music",
+    "handle": "TheMaskedSinger"
+  },
+  {
+    "category": "music",
+    "handle": "ThePianoGuys"
+  },
+  {
+    "category": "music",
+    "handle": "ThePianoGuys2"
+  },
+  {
+    "category": "music",
+    "handle": "TheTonightShow"
+  },
+  {
+    "category": "music",
+    "handle": "TheVoice"
+  },
+  {
+    "category": "music",
+    "handle": "TheVoiceGlobal"
+  },
+  {
+    "category": "music",
+    "handle": "TheVoiceUK"
+  },
+  {
+    "category": "music",
+    "handle": "TonyAwards"
+  },
+  {
+    "category": "music",
+    "handle": "TwoSetViolin"
+  },
+  {
+    "category": "music",
+    "handle": "TwoStepsFromHell"
+  },
+  {
+    "category": "music",
+    "handle": "ViennaPhilharmonic"
+  },
+  {
+    "category": "music",
+    "handle": "WaltDisneyAnimation"
+  },
+  {
+    "category": "music",
+    "handle": "WaltDisneyStudios"
+  },
+  {
+    "category": "music",
+    "handle": "WaltDisneyWorld"
+  },
+  {
+    "category": "music",
+    "handle": "WickedTheMusical"
+  },
+  {
+    "category": "music",
+    "handle": "WorldsGotTalent"
+  },
+  {
+    "category": "science",
+    "handle": "3blue1brown"
+  },
+  {
+    "category": "science",
+    "handle": "AccuWeather"
+  },
+  {
+    "category": "science",
+    "handle": "AntonPetrov"
+  },
+  {
+    "category": "science",
+    "handle": "AsapSCIENCE"
+  },
+  {
+    "category": "science",
+    "handle": "BeSmart"
+  },
+  {
+    "category": "science",
+    "handle": "BlueOrigin"
+  },
+  {
+    "category": "science",
+    "handle": "cgpgrey"
+  },
+  {
+    "category": "science",
+    "handle": "CleoAbram"
+  },
+  {
+    "category": "science",
+    "handle": "DeepAstronomy"
+  },
+  {
+    "category": "science",
+    "handle": "DomainofScience"
+  },
+  {
+    "category": "science",
+    "handle": "DrJoeHanson"
+  },
+  {
+    "category": "science",
+    "handle": "ElectroBOOM"
+  },
+  {
+    "category": "science",
+    "handle": "esa"
+  },
+  {
+    "category": "science",
+    "handle": "EuropeanSpaceAgency"
+  },
+  {
+    "category": "science",
+    "handle": "EverydayAstronaut"
+  },
+  {
+    "category": "science",
+    "handle": "HalfasInteresting"
+  },
+  {
+    "category": "science",
+    "handle": "HaydenPlanetarium"
+  },
+  {
+    "category": "science",
+    "handle": "hugeiftrue"
+  },
+  {
+    "category": "science",
+    "handle": "itsokaytobesmart"
+  },
+  {
+    "category": "science",
+    "handle": "JoeScott"
+  },
+  {
+    "category": "science",
+    "handle": "Kurzgesagt"
+  },
+  {
+    "category": "science",
+    "handle": "MarkRober"
+  },
+  {
+    "category": "science",
+    "handle": "MarkRoberShorts"
+  },
+  {
+    "category": "science",
+    "handle": "mental_floss"
+  },
+  {
+    "category": "science",
+    "handle": "MinuteEarth"
+  },
+  {
+    "category": "science",
+    "handle": "minutephysics"
+  },
+  {
+    "category": "science",
+    "handle": "NASA"
+  },
+  {
+    "category": "science",
+    "handle": "NASAEarth"
+  },
+  {
+    "category": "science",
+    "handle": "NASAHistory"
+  },
+  {
+    "category": "science",
+    "handle": "NASAJPL"
+  },
+  {
+    "category": "science",
+    "handle": "NASATelevision"
+  },
+  {
+    "category": "science",
+    "handle": "NationalWeatherService"
+  },
+  {
+    "category": "science",
+    "handle": "neildegrassetyson"
+  },
+  {
+    "category": "science",
+    "handle": "NileBlue"
+  },
+  {
+    "category": "science",
+    "handle": "NileRed"
+  },
+  {
+    "category": "science",
+    "handle": "NOAA"
+  },
+  {
+    "category": "science",
+    "handle": "numberphile"
+  },
+  {
+    "category": "science",
+    "handle": "PBSSpaceTime"
+  },
+  {
+    "category": "science",
+    "handle": "physicsgirl"
+  },
+  {
+    "category": "science",
+    "handle": "PracticalEngineering"
+  },
+  {
+    "category": "science",
+    "handle": "RealEngineering"
+  },
+  {
+    "category": "science",
+    "handle": "ScienceChannel"
+  },
+  {
+    "category": "science",
+    "handle": "scimanDan"
+  },
+  {
+    "category": "science",
+    "handle": "SciShow"
+  },
+  {
+    "category": "science",
+    "handle": "SciShowPsych"
+  },
+  {
+    "category": "science",
+    "handle": "SciShowSpace"
+  },
+  {
+    "category": "science",
+    "handle": "ScottManley"
+  },
+  {
+    "category": "science",
+    "handle": "Seeker"
+  },
+  {
+    "category": "science",
+    "handle": "smartereveryday"
+  },
+  {
+    "category": "science",
+    "handle": "SmithsonianAirSpace"
+  },
+  {
+    "category": "science",
+    "handle": "SpaceX"
+  },
+  {
+    "category": "science",
+    "handle": "SpaceXOfficial"
+  },
+  {
+    "category": "science",
+    "handle": "StarTalk"
+  },
+  {
+    "category": "science",
+    "handle": "SteveMould"
+  },
+  {
+    "category": "science",
+    "handle": "TED"
+  },
+  {
+    "category": "science",
+    "handle": "TEDEd"
+  },
+  {
+    "category": "science",
+    "handle": "TheActionLab"
+  },
+  {
+    "category": "science",
+    "handle": "TheBackyardScientist"
+  },
+  {
+    "category": "science",
+    "handle": "TheRoyalInstitution"
+  },
+  {
+    "category": "science",
+    "handle": "TodayIFoundOut"
+  },
+  {
+    "category": "science",
+    "handle": "TomScottGo"
+  },
+  {
+    "category": "science",
+    "handle": "USGS"
+  },
+  {
+    "category": "science",
+    "handle": "veritasium"
+  },
+  {
+    "category": "science",
+    "handle": "VeritasiumShorts"
+  },
+  {
+    "category": "science",
+    "handle": "VirginGalactic"
+  },
+  {
+    "category": "science",
+    "handle": "Vsauce"
+  },
+  {
+    "category": "science",
+    "handle": "Vsauce2"
+  },
+  {
+    "category": "science",
+    "handle": "Vsauce3"
+  },
+  {
+    "category": "science",
+    "handle": "WeatherChannel"
+  },
+  {
+    "category": "science",
+    "handle": "Wendoverproductions"
+  },
+  {
+    "category": "sports",
+    "handle": "49ers"
+  },
+  {
+    "category": "sports",
+    "handle": "acmilan"
+  },
+  {
+    "category": "sports",
+    "handle": "AFCAsianCup"
+  },
+  {
+    "category": "sports",
+    "handle": "AFL"
+  },
+  {
+    "category": "sports",
+    "handle": "ajax"
+  },
+  {
+    "category": "sports",
+    "handle": "AlHilal"
+  },
+  {
+    "category": "sports",
+    "handle": "AlNassr"
+  },
+  {
+    "category": "sports",
+    "handle": "arsenal"
+  },
+  {
+    "category": "sports",
+    "handle": "athleticclub"
+  },
+  {
+    "category": "sports",
+    "handle": "atleticodemadrid"
+  },
+  {
+    "category": "sports",
+    "handle": "ATLHawks"
+  },
+  {
+    "category": "sports",
+    "handle": "ATPTour"
+  },
+  {
+    "category": "sports",
+    "handle": "AustralianOpen"
+  },
+  {
+    "category": "sports",
+    "handle": "bcci"
+  },
+  {
+    "category": "sports",
+    "handle": "beinsports"
+  },
+  {
+    "category": "sports",
+    "handle": "bengals"
+  },
+  {
+    "category": "sports",
+    "handle": "bleacherreport"
+  },
+  {
+    "category": "sports",
+    "handle": "BocaJuniors"
+  },
+  {
+    "category": "sports",
+    "handle": "borussia"
+  },
+  {
+    "category": "sports",
+    "handle": "broncos"
+  },
+  {
+    "category": "sports",
+    "handle": "brooklynnets"
+  },
+  {
+    "category": "sports",
+    "handle": "browns"
+  },
+  {
+    "category": "sports",
+    "handle": "buccaneers"
+  },
+  {
+    "category": "sports",
+    "handle": "bucks"
+  },
+  {
+    "category": "sports",
+    "handle": "buffalobills"
+  },
+  {
+    "category": "sports",
+    "handle": "Bundesliga"
+  },
+  {
+    "category": "sports",
+    "handle": "BVB24"
+  },
+  {
+    "category": "sports",
+    "handle": "CAF"
+  },
+  {
+    "category": "sports",
+    "handle": "canadiens"
+  },
+  {
+    "category": "sports",
+    "handle": "Canucks"
+  },
+  {
+    "category": "sports",
+    "handle": "Capitals"
+  },
+  {
+    "category": "sports",
+    "handle": "cavs"
+  },
+  {
+    "category": "sports",
+    "handle": "CBSSports"
+  },
+  {
+    "category": "sports",
+    "handle": "celticfc"
+  },
+  {
+    "category": "sports",
+    "handle": "celtics"
+  },
+  {
+    "category": "sports",
+    "handle": "ChampionsLeague"
+  },
+  {
+    "category": "sports",
+    "handle": "chargers"
+  },
+  {
+    "category": "sports",
+    "handle": "chelseafc"
+  },
+  {
+    "category": "sports",
+    "handle": "chicagobears"
+  },
+  {
+    "category": "sports",
+    "handle": "chicagobulls"
+  },
+  {
+    "category": "sports",
+    "handle": "chiefs"
+  },
+  {
+    "category": "sports",
+    "handle": "colts"
+  },
+  {
+    "category": "sports",
+    "handle": "commanders"
+  },
+  {
+    "category": "sports",
+    "handle": "concacaf"
+  },
+  {
+    "category": "sports",
+    "handle": "CONMEBOL"
+  },
+  {
+    "category": "sports",
+    "handle": "COPAA"
+  },
+  {
+    "category": "sports",
+    "handle": "CopaAmerica"
+  },
+  {
+    "category": "sports",
+    "handle": "Corinthians"
+  },
+  {
+    "category": "sports",
+    "handle": "Cristiano"
+  },
+  {
+    "category": "sports",
+    "handle": "dallascowboys"
+  },
+  {
+    "category": "sports",
+    "handle": "dallasmavs"
+  },
+  {
+    "category": "sports",
+    "handle": "dazn"
+  },
+  {
+    "category": "sports",
+    "handle": "detroitlions"
+  },
+  {
+    "category": "sports",
+    "handle": "DetroitPistons"
+  },
+  {
+    "category": "sports",
+    "handle": "eagles"
+  },
+  {
+    "category": "sports",
+    "handle": "englandcricket"
+  },
+  {
+    "category": "sports",
+    "handle": "espn"
+  },
+  {
+    "category": "sports",
+    "handle": "espnfc"
+  },
+  {
+    "category": "sports",
+    "handle": "EuroLeague"
+  },
+  {
+    "category": "sports",
+    "handle": "EuropaLeague"
+  },
+  {
+    "category": "sports",
+    "handle": "falcons"
+  },
+  {
+    "category": "sports",
+    "handle": "FCBarcelona"
+  },
+  {
+    "category": "sports",
+    "handle": "fcbayern"
+  },
+  {
+    "category": "sports",
+    "handle": "Fenerbahce"
+  },
+  {
+    "category": "sports",
+    "handle": "FIBA"
+  },
+  {
+    "category": "sports",
+    "handle": "FIFA"
+  },
+  {
+    "category": "sports",
+    "handle": "FIFAplus"
+  },
+  {
+    "category": "sports",
+    "handle": "fifaworldcup"
+  },
+  {
+    "category": "sports",
+    "handle": "Flamengo"
+  },
+  {
+    "category": "sports",
+    "handle": "Flames"
+  },
+  {
+    "category": "sports",
+    "handle": "FOXSports"
+  },
+  {
+    "category": "sports",
+    "handle": "Galatasaray"
+  },
+  {
+    "category": "sports",
+    "handle": "GoldenKnights"
+  },
+  {
+    "category": "sports",
+    "handle": "Hornets"
+  },
+  {
+    "category": "sports",
+    "handle": "houseofhighlights"
+  },
+  {
+    "category": "sports",
+    "handle": "HoustonRockets"
+  },
+  {
+    "category": "sports",
+    "handle": "houstontexans"
+  },
+  {
+    "category": "sports",
+    "handle": "IAmDavidBeckham"
+  },
+  {
+    "category": "sports",
+    "handle": "ICC"
+  },
+  {
+    "category": "sports",
+    "handle": "Inter"
+  },
+  {
+    "category": "sports",
+    "handle": "InterMiamiCF"
+  },
+  {
+    "category": "sports",
+    "handle": "IPL"
+  },
+  {
+    "category": "sports",
+    "handle": "jaguars"
+  },
+  {
+    "category": "sports",
+    "handle": "juventus"
+  },
+  {
+    "category": "sports",
+    "handle": "Kraken"
+  },
+  {
+    "category": "sports",
+    "handle": "LAClippers"
+  },
+  {
+    "category": "sports",
+    "handle": "LAFC"
+  },
+  {
+    "category": "sports",
+    "handle": "LAGalaxy"
+  },
+  {
+    "category": "sports",
+    "handle": "lakers"
+  },
+  {
+    "category": "sports",
+    "handle": "LALakers"
+  },
+  {
+    "category": "sports",
+    "handle": "LaLiga"
+  },
+  {
+    "category": "sports",
+    "handle": "LFC"
+  },
+  {
+    "category": "sports",
+    "handle": "Lightning"
+  },
+  {
+    "category": "sports",
+    "handle": "Ligue1"
+  },
+  {
+    "category": "sports",
+    "handle": "liverpoolfc"
+  },
+  {
+    "category": "sports",
+    "handle": "lyon"
+  },
+  {
+    "category": "sports",
+    "handle": "manchesterunited"
+  },
+  {
+    "category": "sports",
+    "handle": "ManCity"
+  },
+  {
+    "category": "sports",
+    "handle": "ManUtd"
+  },
+  {
+    "category": "sports",
+    "handle": "mapleleafs"
+  },
+  {
+    "category": "sports",
+    "handle": "MarchMadness"
+  },
+  {
+    "category": "sports",
+    "handle": "marseille"
+  },
+  {
+    "category": "sports",
+    "handle": "memgrizz"
+  },
+  {
+    "category": "sports",
+    "handle": "miamidolphins"
+  },
+  {
+    "category": "sports",
+    "handle": "miamiheat"
+  },
+  {
+    "category": "sports",
+    "handle": "MLS"
+  },
+  {
+    "category": "sports",
+    "handle": "NBA"
+  },
+  {
+    "category": "sports",
+    "handle": "NBACentral"
+  },
+  {
+    "category": "sports",
+    "handle": "NBAExclusive"
+  },
+  {
+    "category": "sports",
+    "handle": "NBAGermany"
+  },
+  {
+    "category": "sports",
+    "handle": "NBAHistory"
+  },
+  {
+    "category": "sports",
+    "handle": "NBAonPrime"
+  },
+  {
+    "category": "sports",
+    "handle": "NBCSports"
+  },
+  {
+    "category": "sports",
+    "handle": "NCAA"
+  },
+  {
+    "category": "sports",
+    "handle": "NFL"
+  },
+  {
+    "category": "sports",
+    "handle": "NFLFilms"
+  },
+  {
+    "category": "sports",
+    "handle": "NFLNetwork"
+  },
+  {
+    "category": "sports",
+    "handle": "NFLRush"
+  },
+  {
+    "category": "sports",
+    "handle": "NHL"
+  },
+  {
+    "category": "sports",
+    "handle": "nhlblackhawks"
+  },
+  {
+    "category": "sports",
+    "handle": "nhlbruins"
+  },
+  {
+    "category": "sports",
+    "handle": "NHLPenguins"
+  },
+  {
+    "category": "sports",
+    "handle": "NRL"
+  },
+  {
+    "category": "sports",
+    "handle": "nuggets"
+  },
+  {
+    "category": "sports",
+    "handle": "NWSL"
+  },
+  {
+    "category": "sports",
+    "handle": "nygiants"
+  },
+  {
+    "category": "sports",
+    "handle": "nyjets"
+  },
+  {
+    "category": "sports",
+    "handle": "nyknicks"
+  },
+  {
+    "category": "sports",
+    "handle": "OfficialASRoma"
+  },
+  {
+    "category": "sports",
+    "handle": "Oilers"
+  },
+  {
+    "category": "sports",
+    "handle": "okcthunder"
+  },
+  {
+    "category": "sports",
+    "handle": "OL"
+  },
+  {
+    "category": "sports",
+    "handle": "Olympics"
+  },
+  {
+    "category": "sports",
+    "handle": "OMOfficiel"
+  },
+  {
+    "category": "sports",
+    "handle": "OrlandoMagic"
+  },
+  {
+    "category": "sports",
+    "handle": "Pacers"
+  },
+  {
+    "category": "sports",
+    "handle": "packers"
+  },
+  {
+    "category": "sports",
+    "handle": "panthers"
+  },
+  {
+    "category": "sports",
+    "handle": "Paralympic"
+  },
+  {
+    "category": "sports",
+    "handle": "patriots"
+  },
+  {
+    "category": "sports",
+    "handle": "PelicansNBA"
+  },
+  {
+    "category": "sports",
+    "handle": "PGA_TOUR"
+  },
+  {
+    "category": "sports",
+    "handle": "PORTO"
+  },
+  {
+    "category": "sports",
+    "handle": "premierleague"
+  },
+  {
+    "category": "sports",
+    "handle": "premrugby"
+  },
+  {
+    "category": "sports",
+    "handle": "PSG"
+  },
+  {
+    "category": "sports",
+    "handle": "raiders"
+  },
+  {
+    "category": "sports",
+    "handle": "rams"
+  },
+  {
+    "category": "sports",
+    "handle": "rangersnhl"
+  },
+  {
+    "category": "sports",
+    "handle": "raptors"
+  },
+  {
+    "category": "sports",
+    "handle": "ravens"
+  },
+  {
+    "category": "sports",
+    "handle": "realmadrid"
+  },
+  {
+    "category": "sports",
+    "handle": "RealSociedad"
+  },
+  {
+    "category": "sports",
+    "handle": "RedBull"
+  },
+  {
+    "category": "sports",
+    "handle": "RedBullBike"
+  },
+  {
+    "category": "sports",
+    "handle": "RedWings"
+  },
+  {
+    "category": "sports",
+    "handle": "RiverPlate"
+  },
+  {
+    "category": "sports",
+    "handle": "rolandgarros"
+  },
+  {
+    "category": "sports",
+    "handle": "SacramentoKings"
+  },
+  {
+    "category": "sports",
+    "handle": "saints"
+  },
+  {
+    "category": "sports",
+    "handle": "SantosFC"
+  },
+  {
+    "category": "sports",
+    "handle": "SaoPauloFC"
+  },
+  {
+    "category": "sports",
+    "handle": "seahawks"
+  },
+  {
+    "category": "sports",
+    "handle": "SerieA"
+  },
+  {
+    "category": "sports",
+    "handle": "SerieAOTF"
+  },
+  {
+    "category": "sports",
+    "handle": "sevilla"
+  },
+  {
+    "category": "sports",
+    "handle": "sixers"
+  },
+  {
+    "category": "sports",
+    "handle": "SkySports"
+  },
+  {
+    "category": "sports",
+    "handle": "SLBenfica"
+  },
+  {
+    "category": "sports",
+    "handle": "SportingCP"
+  },
+  {
+    "category": "sports",
+    "handle": "spurs"
+  },
+  {
+    "category": "sports",
+    "handle": "SpursOfficial"
+  },
+  {
+    "category": "sports",
+    "handle": "SSCNapoli"
+  },
+  {
+    "category": "sports",
+    "handle": "steelers"
+  },
+  {
+    "category": "sports",
+    "handle": "suns"
+  },
+  {
+    "category": "sports",
+    "handle": "TeamUSA"
+  },
+  {
+    "category": "sports",
+    "handle": "tennesseetitans"
+  },
+  {
+    "category": "sports",
+    "handle": "TennisChannel"
+  },
+  {
+    "category": "sports",
+    "handle": "TennisTV"
+  },
+  {
+    "category": "sports",
+    "handle": "timberwolves"
+  },
+  {
+    "category": "sports",
+    "handle": "TNTSports"
+  },
+  {
+    "category": "sports",
+    "handle": "TrailBlazers"
+  },
+  {
+    "category": "sports",
+    "handle": "TUDN"
+  },
+  {
+    "category": "sports",
+    "handle": "UCL"
+  },
+  {
+    "category": "sports",
+    "handle": "UEFA"
+  },
+  {
+    "category": "sports",
+    "handle": "UEFAcom"
+  },
+  {
+    "category": "sports",
+    "handle": "USMNT"
+  },
+  {
+    "category": "sports",
+    "handle": "usopen"
+  },
+  {
+    "category": "sports",
+    "handle": "ussoccer"
+  },
+  {
+    "category": "sports",
+    "handle": "USWNT"
+  },
+  {
+    "category": "sports",
+    "handle": "utahjazz"
+  },
+  {
+    "category": "sports",
+    "handle": "valencia"
+  },
+  {
+    "category": "sports",
+    "handle": "vikings"
+  },
+  {
+    "category": "sports",
+    "handle": "VillarrealCF"
+  },
+  {
+    "category": "sports",
+    "handle": "warriors"
+  },
+  {
+    "category": "sports",
+    "handle": "Wimbledon"
+  },
+  {
+    "category": "sports",
+    "handle": "Wizards"
+  },
+  {
+    "category": "sports",
+    "handle": "WNBA"
+  },
+  {
+    "category": "sports",
+    "handle": "WorldAthletics"
+  },
+  {
+    "category": "sports",
+    "handle": "WorldCup"
+  },
+  {
+    "category": "sports",
+    "handle": "WorldRugby"
+  },
+  {
+    "category": "sports",
+    "handle": "WTA"
+  },
+  {
+    "category": "sports",
+    "handle": "XGames"
+  },
+  {
+    "category": "tech",
+    "handle": "9to5Mac"
+  },
+  {
+    "category": "tech",
+    "handle": "Acer"
+  },
+  {
+    "category": "tech",
+    "handle": "Adobe"
+  },
+  {
+    "category": "tech",
+    "handle": "AdobeCreative"
+  },
+  {
+    "category": "tech",
+    "handle": "AMD"
+  },
+  {
+    "category": "tech",
+    "handle": "Android"
+  },
+  {
+    "category": "tech",
+    "handle": "AndroidAuthority"
+  },
+  {
+    "category": "tech",
+    "handle": "Anthropic"
+  },
+  {
+    "category": "tech",
+    "handle": "Apple"
+  },
+  {
+    "category": "tech",
+    "handle": "AppleNewsroom"
+  },
+  {
+    "category": "tech",
+    "handle": "AppleSupport"
+  },
+  {
+    "category": "tech",
+    "handle": "ASUS"
+  },
+  {
+    "category": "tech",
+    "handle": "AustinEvans"
+  },
+  {
+    "category": "tech",
+    "handle": "Bose"
+  },
+  {
+    "category": "tech",
+    "handle": "Canon"
+  },
+  {
+    "category": "tech",
+    "handle": "Canva"
+  },
+  {
+    "category": "tech",
+    "handle": "CNET"
+  },
+  {
+    "category": "tech",
+    "handle": "Dave2D"
+  },
+  {
+    "category": "tech",
+    "handle": "DeepMind"
+  },
+  {
+    "category": "tech",
+    "handle": "Dell"
+  },
+  {
+    "category": "tech",
+    "handle": "DJI"
+  },
+  {
+    "category": "tech",
+    "handle": "Figma"
+  },
+  {
+    "category": "tech",
+    "handle": "Google"
+  },
+  {
+    "category": "tech",
+    "handle": "GooglePixel"
+  },
+  {
+    "category": "tech",
+    "handle": "HP"
+  },
+  {
+    "category": "tech",
+    "handle": "Huawei"
+  },
+  {
+    "category": "tech",
+    "handle": "IBM"
+  },
+  {
+    "category": "tech",
+    "handle": "IBMResearch"
+  },
+  {
+    "category": "tech",
+    "handle": "iJustine"
+  },
+  {
+    "category": "tech",
+    "handle": "Intel"
+  },
+  {
+    "category": "tech",
+    "handle": "iPhone"
+  },
+  {
+    "category": "tech",
+    "handle": "JBL"
+  },
+  {
+    "category": "tech",
+    "handle": "JerryRigEverything"
+  },
+  {
+    "category": "tech",
+    "handle": "Lenovo"
+  },
+  {
+    "category": "tech",
+    "handle": "LG"
+  },
+  {
+    "category": "tech",
+    "handle": "Logitech"
+  },
+  {
+    "category": "tech",
+    "handle": "madebygoogle"
+  },
+  {
+    "category": "tech",
+    "handle": "Microsoft"
+  },
+  {
+    "category": "tech",
+    "handle": "MicrosoftWindows"
+  },
+  {
+    "category": "tech",
+    "handle": "mkbhd"
+  },
+  {
+    "category": "tech",
+    "handle": "MrMobile"
+  },
+  {
+    "category": "tech",
+    "handle": "Mrwhosetheboss"
+  },
+  {
+    "category": "tech",
+    "handle": "Nikon"
+  },
+  {
+    "category": "tech",
+    "handle": "Notion"
+  },
+  {
+    "category": "tech",
+    "handle": "NVIDIA"
+  },
+  {
+    "category": "tech",
+    "handle": "OnePlus"
+  },
+  {
+    "category": "tech",
+    "handle": "OpenAI"
+  },
+  {
+    "category": "tech",
+    "handle": "Qualcomm"
+  },
+  {
+    "category": "tech",
+    "handle": "Razer"
+  },
+  {
+    "category": "tech",
+    "handle": "Samsung"
+  },
+  {
+    "category": "tech",
+    "handle": "SamsungMobile"
+  },
+  {
+    "category": "tech",
+    "handle": "SamsungNewsroom"
+  },
+  {
+    "category": "tech",
+    "handle": "Sony"
+  },
+  {
+    "category": "tech",
+    "handle": "SonyAlpha"
+  },
+  {
+    "category": "tech",
+    "handle": "Surface"
+  },
+  {
+    "category": "tech",
+    "handle": "TheVerge"
+  },
+  {
+    "category": "tech",
+    "handle": "tomsguide"
+  },
+  {
+    "category": "tech",
+    "handle": "UnboxTherapy"
+  },
+  {
+    "category": "tech",
+    "handle": "UrAvgConsumer"
+  },
+  {
+    "category": "tech",
+    "handle": "WIRED"
+  }
+]

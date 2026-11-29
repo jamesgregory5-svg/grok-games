@@ -1,0 +1,38 @@
+[
+  {
+    "id": "UCgm5K42ZzULcqy3enBPip8g",
+    "handle": "JonesBrothersTV",
+    "name": "Jones Brothers",
+    "category": "funny",
+    "subs": 2470000,
+    "subsText": "2.47M",
+    "forced": true
+  },
+  {
+    "id": "UCUC_sJGtV-oKdTw1s3oazwQ",
+    "handle": "baseballbatbros",
+    "name": "The Baseball Bat Bros",
+    "category": "baseball",
+    "subs": 1290000,
+    "subsText": "1.29M",
+    "forced": true
+  },
+  {
+    "id": "UCXjvsikVclbNRGRlzr8jTEg",
+    "handle": "BaseballDoesntExist",
+    "name": "Baseball Doesn't Exist",
+    "category": "baseball",
+    "subs": 100000,
+    "subsText": "100K",
+    "forced": true
+  },
+  {
+    "id": "UCVMOQmAEqtzfBGV-_X6_zMw",
+    "handle": "TheSavannahBananas",
+    "name": "The Savannah Bananas",
+    "category": "baseball",
+    "subs": 416000,
+    "subsText": "416K",
+    "forced": true
+  }
+]
