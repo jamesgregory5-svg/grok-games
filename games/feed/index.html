@@ -437,6 +437,7 @@
     var recState = FeedRecs.load();
     var videos = [];
     var queueSource = [];
+    var pendingQueue = [];
     var slides = [];
     var active = -1;
     var watch = null;
@@ -585,7 +586,7 @@
          YouTube iframe between slides breaks loadVideoById. */
     }
 
-    function rebuild(list) {
+    function rebuild(list, useAsIs) {
       closeWatch(true);
       clearPlaybackRetries();
       detachPlayerHost();
@@ -595,7 +596,7 @@
       active = -1;
       persistent.slideIndex = -1;
       queueSource = (list && list.length) ? list.slice() : [];
-      var queue = singleMode ? queueSource.slice() : FeedRecs.buildQueue(queueSource, recState);
+      var queue = (singleMode || useAsIs) ? queueSource.slice() : FeedRecs.buildQueue(queueSource, recState);
       queue.forEach(function (v, i) { slides.push(makeSlide(v, i)); });
       observeSlides();
     }
@@ -823,6 +824,9 @@
               if (!watchMode) return;
               if (ev.data === YT.PlayerState.PLAYING) {
                 clearPlaybackRetries();
+                if (wantUnmute) {
+                  try { player.unMute(); } catch (e) {}
+                }
               }
               if (ev.data === YT.PlayerState.CUED || ev.data === YT.PlayerState.UNSTARTED) {
                 if (persistent.slideIndex === active && !userPaused) kickPlayback();
@@ -902,7 +906,7 @@
       if (!opts.fromPop) {
         try { history.pushState({ feed: "watch" }, "", "#watch"); } catch (e) {}
       }
-      rebuild(list);
+      rebuild(list, !!opts.useAsIs);
       if (!slides.length) {
         leaveWatch(false);
         return false;
@@ -932,6 +936,17 @@
       singleMode = false;
       if (!fromPop && location.hash === "#watch") {
         try { history.back(); } catch (e) {}
+      }
+      if (videos.length) {
+        pendingQueue = FeedRecs.buildQueue(videos, recState);
+        if (pendingQueue[0] && persistent.ready) {
+          try {
+            persistent.loadedId = pendingQueue[0].id;
+            persistent.loadedStart = 0;
+            persistent.player.mute();
+            persistent.player.cueVideoById({ videoId: pendingQueue[0].id, startSeconds: 0 });
+          } catch (e) {}
+        }
       }
     }
 
@@ -1000,7 +1015,8 @@
         setEntryMessage("The feed has no videos to play right now.");
         return;
       }
-      enterWatch(videos, { landscape: false });
+      var list = pendingQueue.length ? pendingQueue : FeedRecs.buildQueue(videos, recState);
+      enterWatch(list, { landscape: false, useAsIs: true });
     }
 
     enterBtn.addEventListener("click", startFeedFromEnter);
@@ -1112,7 +1128,8 @@
         setEntryMessage("This feed needs a network connection to load videos.");
         return;
       }
-      var first = FeedRecs.buildQueue(videos, recState)[0] || videos[0];
+      pendingQueue = FeedRecs.buildQueue(videos, recState);
+      var first = pendingQueue[0] || videos[0];
       if (first) ensurePersistentPlayer(first.id, 0);
     });
 
