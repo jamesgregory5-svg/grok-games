@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "site": "grok-games-hub",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      ".git/**",
+      ".github/**",
+      ".netlify/**",
+      "firebase-debug.log"
+    ]
+  }
+}
