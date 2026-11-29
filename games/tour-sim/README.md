@@ -1,8 +1,13 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.14.7, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.14.8, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.14.8
+
+- **Smooth meter fade.** After a putt (and after a full swing), the power meter and the other shot UI that fade with it stay on screen and ease out over about a second, instead of vanishing. The last putt pace stays drawn during the fade so the meter does not pop to a blank swing scale. At the next address the same meter fades back in cleanly.
+- Keeps the v1.14.7 cleanup and polish, the v1.14.6 Career Casino, night golf, birds, mini-golf, the loading bar, and the hole-1 freeze fix.
 
 ## v1.14.7
 
