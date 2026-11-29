@@ -1,8 +1,13 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.14.5, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.14.6, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.14.6
+
+- **Career Casino rebuilt.** The old cramped lottery / blackjack / hold'em panel is now a Modern Clean lobby (Outfit, cream and ink, a large bankroll, and bet presets). Tables: blackjack with dealer stands-on-17, split, and double; European roulette with a spinning wheel and a full betting board; Tour Reels slots with five paylines and a listed paytable; and Over/Under 7 with two dice (a seven is the house roll). Original click, spin, win, and lose sounds, plus win/loss feedback. Bets use career prize money, are capped at 15% of bankroll (max $500,000), and cannot go negative.
+- Keeps the v1.14.5 Rae's Creek / Augusta work, the hole-1 freeze fix, and the graphics safety fallbacks.
 
 ## v1.14.5
 
