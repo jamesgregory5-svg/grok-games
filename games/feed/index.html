@@ -21,15 +21,23 @@
     overscroll-behavior: none;
   }
   body { min-height: 100dvh; overflow: hidden; }
-  #player-home {
+  #yt-stage {
     position: fixed;
-    width: 390px;
-    height: 694px;
-    left: -9999px;
-    top: 0;
-    overflow: hidden;
+    inset: 0;
+    z-index: 4;
     pointer-events: none;
+    background: #000;
     opacity: 0;
+    visibility: hidden;
+  }
+  body.is-watching #yt-stage { opacity: 1; visibility: visible; }
+  @media (min-width: 720px) {
+    body.is-watching:not(.fit-landscape) #yt-stage {
+      width: min(420px, 100%);
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+    }
   }
   #entry {
     display: none;
@@ -87,6 +95,8 @@
     opacity: .9;
   }
   .entry-brand svg { width: 18px; height: 18px; }
+  .entry-brand, .entry-inner h1, .entry-inner .lede { pointer-events: none; }
+  #enter-btn { position: relative; z-index: 2; }
   .entry-inner h1 {
     margin: 0;
     text-align: center;
@@ -320,7 +330,7 @@
 </style>
 </head>
 <body class="is-entry">
-  <div id="player-home" hidden></div>
+  <div id="yt-stage"></div>
   <div id="entry">
     <div class="entry-top">
       <a id="entry-back" href="../../index.html">
@@ -419,7 +429,7 @@
     var emptyBox = document.getElementById("empty-fallback");
     var entryMsg = document.getElementById("entry-msg");
     var enterBtn = document.getElementById("enter-btn");
-    var playerHome = document.getElementById("player-home");
+    var ytStage = document.getElementById("yt-stage");
     var wantUnmute = false;
     var userPaused = false;
     var watchMode = false;
@@ -436,6 +446,7 @@
     var embedErrors = 0;
     var persistent = { player: null, ready: false, slideIndex: -1, host: null, retries: [] };
     var slideObserver = null;
+    var navLock = false;
 
     try {
       history.replaceState({ feed: "entry" }, "", location.pathname + location.search);
@@ -570,9 +581,8 @@
     }
 
     function detachPlayerHost() {
-      if (persistent.host && playerHome && persistent.host.parentNode !== playerHome) {
-        playerHome.appendChild(persistent.host);
-      }
+      /* Player stays in #yt-stage for the life of the page. Moving the
+         YouTube iframe between slides breaks loadVideoById. */
     }
 
     function rebuild(list) {
@@ -631,8 +641,10 @@
       if (singleMode && slides.length < 2) return;
       var i = Math.max(0, Math.min(slides.length - 1, (active < 0 ? 0 : active) + delta));
       if (i === slides.length - 1 && delta > 0) maybeExtend();
+      navLock = true;
       slides[i].el.scrollIntoView({ behavior: "smooth", block: "start" });
       setActive(i);
+      setTimeout(function () { navLock = false; }, 520);
     }
 
     function maybeExtend() {
@@ -663,12 +675,6 @@
       persistent.retries.push(id);
     }
 
-    function attachPlayerToSlide(i) {
-      if (!persistent.host || !slides[i]) return;
-      var media = slides[i].media;
-      media.hidden = false;
-      if (persistent.host.parentNode !== media) media.appendChild(persistent.host);
-    }
 
     /* Muted autoplay is allowed without a tap. After ENTER, a search, a
        pasted link, or the first tap, later slides try to keep sound. If a
@@ -676,14 +682,20 @@
     function kickPlayback(immediate) {
       var p = persistent.player;
       if (!p || !persistent.ready || userPaused || !watchMode) return;
+      clearPlaybackRetries();
       var playMuted = function () {
         try { p.mute(); p.playVideo(); } catch (e) {}
       };
       var playPreferred = function () {
         try {
-          if (wantUnmute) p.unMute();
-          else p.mute();
-          p.playVideo();
+          if (wantUnmute) {
+            p.unMute();
+            p.playVideo();
+            p.unMute();
+          } else {
+            p.mute();
+            p.playVideo();
+          }
         } catch (e) { playMuted(); }
       };
       playPreferred();
@@ -708,7 +720,19 @@
         try {
           if (persistent.player.getPlayerState() !== 1) playMuted();
         } catch (e) { playMuted(); }
-      }, 1000);
+      }, 800);
+      later(function () {
+        if (persistent.slideIndex !== active || userPaused || !watchMode) return;
+        try {
+          if (persistent.player && persistent.player.getPlayerState() === 1) return;
+        } catch (e) {}
+        if (singleMode) {
+          leaveWatch(false);
+          setEntryMessage("This video can’t be played here. It may be private, unavailable, or the owner may have disabled embedding.");
+        } else {
+          onEmbedError(active);
+        }
+      }, 1800);
     }
 
     function currentStartSeconds() {
@@ -719,13 +743,8 @@
 
     function showOnPersistentPlayer(i, syncPlay) {
       if (i < 0 || i >= slides.length) return;
-      attachPlayerToSlide(i);
       var id = slides[i].video.id;
-      var start = currentStartSeconds();
-      if (persistent.slideIndex === i && persistent.ready) {
-        kickPlayback(!!syncPlay);
-        return;
-      }
+      var start = slides[i].video._start || 0;
       persistent.slideIndex = i;
       clearPlaybackRetries();
       if (!persistent.player) {
@@ -734,8 +753,21 @@
       }
       if (!persistent.ready) return;
       try {
-        persistent.player.mute();
-        persistent.player.loadVideoById({ videoId: id, startSeconds: start });
+        var data = persistent.player.getVideoData && persistent.player.getVideoData();
+        var loaded = (data && data.video_id) || persistent.loadedId;
+        if (loaded === id && Math.abs((persistent.loadedStart || 0) - start) < 1) {
+          if (wantUnmute) persistent.player.unMute();
+          else persistent.player.mute();
+          persistent.player.playVideo();
+        } else {
+          if (wantUnmute) persistent.player.unMute();
+          else persistent.player.mute();
+          persistent.player.loadVideoById({ videoId: id, startSeconds: start || 0 });
+          persistent.player.playVideo();
+          if (wantUnmute) persistent.player.unMute();
+        }
+        persistent.loadedId = id;
+        persistent.loadedStart = start || 0;
       } catch (e) {}
       kickPlayback(!!syncPlay);
     }
@@ -749,8 +781,7 @@
         var mount = document.createElement("div");
         host.appendChild(mount);
         persistent.host = host;
-        if (watchMode && active >= 0) attachPlayerToSlide(active);
-        else if (playerHome) playerHome.appendChild(host);
+        if (ytStage) ytStage.appendChild(host);
         var failed = false;
         var player = new YT.Player(mount, {
           host: "https://www.youtube-nocookie.com",
@@ -774,20 +805,25 @@
           events: {
             onReady: function () {
               persistent.ready = true;
+              persistent.loadedId = firstId;
+              persistent.loadedStart = startSeconds || 0;
               try { player.mute(); } catch (e) {}
               if (!watchMode) {
                 try { player.pauseVideo(); } catch (e) {}
                 return;
               }
               if (active >= 0 && slides[active] && slides[active].video.id !== firstId) {
-                showOnPersistentPlayer(active);
+                showOnPersistentPlayer(active, true);
               } else {
                 persistent.slideIndex = active >= 0 ? active : 0;
-                kickPlayback();
+                kickPlayback(true);
               }
             },
             onStateChange: function (ev) {
               if (!watchMode) return;
+              if (ev.data === YT.PlayerState.PLAYING) {
+                clearPlaybackRetries();
+              }
               if (ev.data === YT.PlayerState.CUED || ev.data === YT.PlayerState.UNSTARTED) {
                 if (persistent.slideIndex === active && !userPaused) kickPlayback();
               }
@@ -817,7 +853,7 @@
     function observeSlides() {
       if (slideObserver) slideObserver.disconnect();
       slideObserver = new IntersectionObserver(function (entries) {
-        if (!watchMode) return;
+        if (!watchMode || navLock) return;
         var best = null, ratio = 0;
         for (var i = 0; i < entries.length; i++) {
           var en = entries[i];
@@ -1101,6 +1137,8 @@
         info.muted = p.isMuted();
         info.time = p.getCurrentTime();
         info.paused = info.state !== 1;
+        var data = p.getVideoData && p.getVideoData();
+        if (data && data.video_id) info.playingId = data.video_id;
       } catch (e) {
         info.error = String(e);
       }
