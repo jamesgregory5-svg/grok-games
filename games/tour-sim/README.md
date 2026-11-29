@@ -1,8 +1,11 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.14.8, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.14.9, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.14.9
+Career and event cards that still used a dark panel after the Modern Clean restyle — rival chirp/chat, event forecast, jacket locker, challenge and cart-race offers, injury notes, auction lots, recap slides, trophy tiles, and similar — now use cream panels with dark, readable body text. Colored headings (orange rival names, blue forecast titles) stay. “What you need next” status colors were darkened so they hold up on the light background.
 
 ## v1.14.8
 
