@@ -1,8 +1,13 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.14.6, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.14.7, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://jamesgregory5-svg.github.io/grok-games/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.14.7
+
+- **Cleanup and polish.** Slimmer on-course shot panel (club, distance, and wind in one compact row). Sharper fairway and green edges, warmer bunker sand, clearer water, and cleaner tree lines. Smoother ball-flight camera and blends between shots (including after long drives). Improved ball trails, water splashes, and new sand puffs from bunker strikes and landings, faded out so they do not flicker. Career, course select, and round setup/settings now share the same Modern Clean look as the title screen and career casino lobby. Fewer popups between holes: later hole intros are shorter and quieter, score toasts are smaller, and how-to-hit tips stay off.
+- Keeps the v1.14.6 Career Casino, v1.14.5 Rae's Creek / Augusta work, the hole-1 freeze fix, night golf, birds, mini-golf, the loading bar, and the graphics safety fallbacks.
 
 ## v1.14.6
 
