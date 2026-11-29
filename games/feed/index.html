@@ -448,6 +448,7 @@
     var persistent = { player: null, ready: false, slideIndex: -1, host: null, retries: [] };
     var slideObserver = null;
     var navLock = false;
+    var cueTimer = null;
 
     try {
       history.replaceState({ feed: "entry" }, "", location.pathname + location.search);
@@ -894,6 +895,7 @@
     function enterWatch(list, opts) {
       opts = opts || {};
       if (!list || !list.length) return false;
+      if (cueTimer) { clearTimeout(cueTimer); cueTimer = null; }
       wantUnmute = true;
       userPaused = false;
       singleMode = !!opts.single;
@@ -940,12 +942,17 @@
       if (videos.length) {
         pendingQueue = FeedRecs.buildQueue(videos, recState);
         if (pendingQueue[0] && persistent.ready) {
-          try {
-            persistent.loadedId = pendingQueue[0].id;
-            persistent.loadedStart = 0;
-            persistent.player.mute();
-            persistent.player.cueVideoById({ videoId: pendingQueue[0].id, startSeconds: 0 });
-          } catch (e) {}
+          var nextId = pendingQueue[0].id;
+          cueTimer = setTimeout(function () {
+            cueTimer = null;
+            if (watchMode || !persistent.player) return;
+            try {
+              persistent.loadedId = nextId;
+              persistent.loadedStart = 0;
+              persistent.player.mute();
+              persistent.player.cueVideoById({ videoId: nextId, startSeconds: 0 });
+            } catch (e) {}
+          }, 500);
         }
       }
     }
