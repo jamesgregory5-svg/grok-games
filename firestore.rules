@@ -283,7 +283,8 @@ service cloud.firestore {
     }
 
     // Messages: 1:1 conversations. The ID is the two UIDs sorted and joined
-    // with "_", so only those two accounts can ever open it.
+    // with "_", so only those two accounts can write to it. The owner account
+    // (admin UID) may read and list all conversations, but never write as others.
     match /conversations/{cid} {
       function cidMembers() {
         return cid.split("_");
@@ -303,8 +304,9 @@ service cloud.firestore {
           && (!(cidMembers()[1] in n) || (n[cidMembers()[1]] is string && n[cidMembers()[1]].size() <= 20));
       }
 
-      allow get: if inCid();
-      allow list: if signedIn() && request.auth.uid in resource.data.members;
+      // The owner (admin UID) can read every conversation, read-only.
+      allow get: if inCid() || isAdmin();
+      allow list: if isAdmin() || (signedIn() && request.auth.uid in resource.data.members);
 
       allow create: if inCid()
         && notBlocked()
@@ -341,7 +343,7 @@ service cloud.firestore {
       allow delete: if false;
 
       match /messages/{mid} {
-        allow read: if inCid();
+        allow read: if inCid() || isAdmin();
         allow create: if inCid()
           && notBlocked()
           && exists(/databases/$(database)/documents/conversations/$(cid))

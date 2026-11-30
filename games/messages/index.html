@@ -79,6 +79,8 @@
   .composer .iconbtn { height: 40px; border-radius: 20px; padding: 0 16px; }
   .hint { padding: 0 16px 6px; font-size: 12px; color: #b42318; min-height: 0; }
   .count { font-size: 11px; color: #999; padding: 0 18px 4px; text-align: right; }
+  .privacy { padding: 8px 16px; padding-bottom: max(8px, env(safe-area-inset-bottom)); font-size: 11px; color: #999; text-align: center; border-top: 1px solid #f2f2f2; }
+  .privacy-chat { align-self: center; font-size: 11px; color: #aaa; margin: 2px 0 8px; }
   .notice { margin: 24px 16px; padding: 12px 14px; border-radius: 8px; background: #f4f4f4; font-size: 14px; line-height: 1.45; }
 </style>
 </head>
@@ -92,6 +94,7 @@
       <button class="iconbtn primary" id="new-btn" type="button">New message</button>
     </div>
     <div class="scroll" id="list"><div class="empty">Loading…</div></div>
+    <div class="privacy hidden" id="privacy">Chats can be viewed by the Grok Games admin.</div>
   </section>
 
   <!-- New message: pick a user -->
@@ -137,6 +140,8 @@
   var RATE_WINDOW_MS = 60000;  // at most RATE_MAX sends per minute
   var RATE_MAX = 20;
   var TZ = "America/New_York";
+  var ADMIN_UID = "Mv5DlgpDkKdNcAo2ET19icf67ho1";
+  var isAdminUser = false;
 
   var $ = function (id) { return document.getElementById(id); };
   var db = null, me = null, myName = "", unsubList = null, unsubChat = null;
@@ -315,6 +320,7 @@
     liveDocs.concat(olderDocs).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = 1; all.push(m); } });
     all = all.concat(pending).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
     var html = hasOlder ? '<button class="iconbtn older" type="button" id="older">Load older messages</button>' : "";
+    if (!isAdminUser) html += '<div class="privacy-chat">Chats can be viewed by the Grok Games admin.</div>';
     if (!all.length) html += '<div class="empty">Say hi to ' + esc($("chat-name").textContent) + '.</div>';
     var lastDay = "";
     all.forEach(function (m, i) {
@@ -432,6 +438,8 @@
     }
     db = (GrokAuth.firestore && GrokAuth.firestore()) || firebase.firestore();
     me = GrokAuth.currentUid();
+    isAdminUser = me === ADMIN_UID;
+    $("privacy").classList.toggle("hidden", isAdminUser);
     myName = GrokAuth.currentUser() || "";
     db.collection("users").doc(me).get().then(function (s) {
       var d = s.exists ? s.data() : null;
