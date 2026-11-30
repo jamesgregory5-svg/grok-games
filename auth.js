@@ -42,7 +42,7 @@
   var ADMIN_UID = "Mv5DlgpDkKdNcAo2ET19icf67ho1";
   var FB_VERSION = "11.6.0";
   var ACTIVITY_NOTICE =
-    "Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner. The owner can also see when you are online and which game or page you are on, and can send you an alert.";
+    "Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner. Other signed-in players can see your name and which game or page you are on while you are online, and the owner can send you an alert.";
 
   function fail(code, message) {
     var err = new Error(message);
@@ -464,7 +464,6 @@
     "2048": "2048",
     "g2048": "2048",
     "grok-asylum": "Grok Asylum",
-    "grok-life": "Grok Life",
     "mlb-gm": "MLB GM Mode"
   };
 
@@ -513,6 +512,9 @@
       page: page,
       path: String(path || "/").slice(0, 200)
     }).catch(function () {});
+    if (presenceState.pubRef) {
+      presenceState.pubRef.set({ name: presenceName(), page: page }).catch(function () {});
+    }
   }
 
   function ensureAlertStyle() {
@@ -640,9 +642,11 @@
     presenceState.started = true;
     presenceState.sid = newSessionId();
     presenceState.meRef = fbRtdb.ref("presence/" + fbUser.uid + "/" + presenceState.sid);
+    presenceState.pubRef = fbRtdb.ref("online/" + fbUser.uid + "/" + presenceState.sid);
     var connected = fbRtdb.ref(".info/connected");
     var connHandler = connected.on("value", function (s) {
       if (s.val() === true && presenceState.meRef) {
+        if (presenceState.pubRef) presenceState.pubRef.onDisconnect().remove().catch(function () {});
         presenceState.meRef.onDisconnect().remove().then(function () {
           writePresence();
         }).catch(function () { writePresence(); });
@@ -670,6 +674,12 @@
       try { presenceState.meRef.onDisconnect().cancel(); } catch (e) {}
       try { removeP = presenceState.meRef.remove().catch(function () {}); } catch (e) {}
     }
+    if (presenceState.pubRef) {
+      var pub = presenceState.pubRef;
+      try { pub.onDisconnect().cancel(); } catch (e) {}
+      try { removeP = Promise.all([removeP, pub.remove().catch(function () {})]); } catch (e) {}
+    }
+    presenceState.pubRef = null;
     presenceState.meRef = null;
     presenceState.sid = null;
     presenceState.started = false;
@@ -705,6 +715,30 @@
     currentUser: function () {
       var u = getUnlock();
       return u && u.ok ? u.username : null;
+    },
+
+    // Live list of signed-in players (name + page only). cb(list); returns unsubscribe.
+    watchOnline: function (cb) {
+      if (!fbRtdb || !fbUser) return function () {};
+      var ref = fbRtdb.ref("online");
+      var h = ref.on("value", function (snap) {
+        var val = snap.val() || {};
+        var out = [];
+        Object.keys(val).forEach(function (uid) {
+          var sessions = val[uid] || {};
+          var pages = [], name = null;
+          Object.keys(sessions).forEach(function (sid) {
+            var s = sessions[sid];
+            if (!s || typeof s !== "object") return;
+            if (s.name) name = s.name;
+            if (s.page && pages.indexOf(s.page) < 0) pages.push(s.page);
+          });
+          if (name) out.push({ uid: uid, name: name, pages: pages, me: uid === fbUser.uid });
+        });
+        out.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+        cb(out);
+      }, function () { cb(null); });
+      return function () { try { ref.off("value", h); } catch (e) {} };
     },
 
     currentUid: function () {

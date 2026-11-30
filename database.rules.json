@@ -166,6 +166,24 @@
         }
       }
     },
+    "online": {
+      ".read": "auth != null",
+      "$uid": {
+        "$sid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || ($sid.length >= 8 && $sid.length <= 28 && newData.hasChildren(['name', 'page']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('page').isString() && newData.child('page').val().length > 0 && newData.child('page').val().length <= 80)",
+          "name": {
+            ".validate": true
+          },
+          "page": {
+            ".validate": true
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "alerts": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || auth.uid === 'Mv5DlgpDkKdNcAo2ET19icf67ho1')",

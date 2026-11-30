@@ -4,7 +4,7 @@
 
 This list is a brainstorm, not a roadmap or a promise. Grok Games is a fan-made project by James. It is not an official xAI or Grok product, and it is not affiliated with Major League Baseball or any official sports league. Nothing here should be presented as official, licensed, or endorsed by xAI.
 
-Ideas cover the white GROK GAMES launcher, per-device login, current games (City Sim, Tour Sim, Grok Casino, Grok Blast, Grok Snake, 2048, MLB GM Mode), Grok Life (in progress), and possible new pages or games. They are grouped into 15 categories, numbered 1–1000.
+Ideas cover the white GROK GAMES launcher, per-device login, current games (City Sim, Tour Sim, Grok Casino, Grok Blast, Grok Snake, 2048, MLB GM Mode, Grok Asylum), and possible new pages or games. They are grouped into 15 categories, numbered 1–1000.
 
 | Category | Count | Numbers |
 | --- | ---: | ---: |

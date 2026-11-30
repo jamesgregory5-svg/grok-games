@@ -268,12 +268,30 @@
     .userbar {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       font-size: 13px;
       font-weight: 600;
       letter-spacing: -0.02em;
       color: #333;
     }
+    .online-btn {
+      height: 30px; padding: 0 10px; border: 1px solid #e6e6e6; border-radius: 8px; background: #fff;
+      font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: #111;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .online-btn:hover { background: #f7f7f7; }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; display: inline-block; }
+    .online-panel {
+      width: 100%; margin: 0 auto 18px; border: 1px solid #e6e6e6; border-radius: 12px;
+      padding: 12px 14px; background: #fff;
+    }
+    .online-panel h2 { margin: 0 0 8px; font-size: 15px; letter-spacing: -0.02em; }
+    .online-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .online-panel li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .online-panel .where { color: #555; font-size: 13px; }
+    .online-panel .empty { color: #666; font-size: 13px; }
+    .online-panel.hidden { display: none !important; }
     .userbar.hidden, .launcher-notice.hidden, .blocked-panel.hidden { display: none !important; }
     .blocked-panel {
       width: min(420px, 100%);
@@ -318,6 +336,10 @@
       <p class="auth-switch hidden" id="auth-switch"></p>
     </section>
     <p class="launcher-notice hidden" id="launcher-notice"></p>
+    <section class="online-panel hidden" id="online-panel" aria-live="polite">
+      <h2>Who's online</h2>
+      <ul id="online-list"></ul>
+    </section>
     <section class="blocked-panel hidden" id="blocked-panel">
       <h2>Account blocked</h2>
       <p class="lead">This account has been blocked by the site owner.</p>
@@ -331,7 +353,7 @@
        online: true = in the downloaded zip (file://), the tile opens the live
        web.app version instead, so sign-in and online features work.
        Tour Sim stays local in the zip so career saves (localStorage on file://) still show. */
-    const HUB_BUILD = "1.19.31";
+    const HUB_BUILD = "1.19.32";
     const ONLINE_BASE = "https://grok-games-hub.web.app/";
     function tileHref(g) {
       if (g.online && location.protocol === "file:") {
@@ -360,7 +382,7 @@
         id: "feed",
         title: "Link Player",
         description: "Opens SafeShare in a new tab.",
-        href: "games/feed/index.html?build=1.19.31",
+        href: "games/feed/index.html?build=1.19.32",
         accent: "linear-gradient(160deg, #2a2a2e 0%, #111 55%, #c41212 100%)",
         cta: "Open"
       },
@@ -369,7 +391,7 @@
         online: true,
         title: "Messages",
         description: "Text other players. Plain text, one-on-one chats.",
-        href: "games/messages/index.html?build=1.19.31",
+        href: "games/messages/index.html?build=1.19.32",
         accent: "linear-gradient(160deg, #ffffff 0%, #e9edf2 50%, #9aa4b1 100%)",
         cta: "Open"
       },
@@ -407,13 +429,6 @@
         description: "Escape a dark asylum. First-person horror. Search, restore power, and get out — or last as long as you can.",
         href: "games/grok-asylum/index.html",
         accent: "linear-gradient(160deg, #1a1010 0%, #5a1212 48%, #0a0606 100%)"
-      },
-      {
-        id: "grok-life",
-        title: "Grok Life",
-        description: "A detailed life simulator: grow up, work, wander, and see how the story ends.",
-        href: "games/grok-life/index.html",
-        accent: "linear-gradient(160deg, #f7f7f5 0%, #d8d4cc 48%, #2a2a2a 100%)"
       },
       {
         id: "mlb-gm",
@@ -500,12 +515,43 @@
       blockedPanel.classList.add("hidden");
       launcherNotice.classList.add("hidden");
       userbar.classList.add("hidden");
+      var op = document.getElementById("online-panel");
+      if (op) op.classList.add("hidden");
     }
 
     function showBlocked() {
+      stopOnline();
       hideAll();
       userbar.innerHTML = "";
       blockedPanel.classList.remove("hidden");
+    }
+
+    const onlinePanel = document.getElementById("online-panel");
+    const onlineListEl = document.getElementById("online-list");
+    let onlineUnsub = null, onlineCount = 0;
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+      });
+    }
+    function renderOnline(list) {
+      if (list === null) { onlineListEl.innerHTML = '<li class="empty">Could not load who\'s online.</li>'; return; }
+      onlineCount = list.length;
+      var btn = document.getElementById("online-btn");
+      if (btn) btn.innerHTML = '<span class="online-dot"></span>Who\'s online (' + onlineCount + ")";
+      onlineListEl.innerHTML = list.length ? list.map(function (u) {
+        return '<li><span class="online-dot"></span><b>' + escHtml(u.name) + (u.me ? " (you)" : "") +
+          '</b><span class="where">' + escHtml(u.pages.length ? "on " + u.pages.join(", ") : "") + "</span></li>";
+      }).join("") : '<li class="empty">Nobody else is online right now.</li>';
+    }
+    function startOnline() {
+      if (onlineUnsub || !GrokAuth.watchOnline) return;
+      onlineUnsub = GrokAuth.watchOnline(renderOnline);
+    }
+    function stopOnline() {
+      if (onlineUnsub) { onlineUnsub(); onlineUnsub = null; }
+      onlinePanel.classList.add("hidden");
+      onlineListEl.innerHTML = "";
     }
 
     function showLauncher() {
@@ -516,8 +562,10 @@
       var name = GrokAuth.currentUser();
       if (GrokAuth.usesOnlineAccounts() && name) {
         userbar.classList.remove("hidden");
-        userbar.innerHTML = "<span>Signed in as " + name + '</span><button type="button" class="signout" id="signout-btn">Sign out</button>';
+        userbar.innerHTML = '<button type="button" class="online-btn" id="online-btn" aria-controls="online-panel"><span class="online-dot"></span>Who\'s online (' + onlineCount + ')</button>' +
+          "<span>Signed in as " + escHtml(name) + '</span><button type="button" class="signout" id="signout-btn">Sign out</button>';
         launcherNotice.classList.remove("hidden");
+        startOnline();
       } else {
         userbar.classList.add("hidden");
         userbar.innerHTML = "";
@@ -526,6 +574,7 @@
     }
 
     function showAuth() {
+      stopOnline();
       blockedPanel.classList.add("hidden");
       host.classList.add("hidden");
       userbar.classList.add("hidden");
@@ -541,6 +590,7 @@
     }
 
     function showAuthUnavailable() {
+      stopOnline();
       hideAll();
       panel.classList.remove("hidden");
       titleEl.textContent = "Sign-in unavailable";
@@ -595,7 +645,10 @@
     });
 
     userbar.addEventListener("click", function (ev) {
+      var ob = ev.target && ev.target.closest && ev.target.closest("#online-btn");
+      if (ob) { onlinePanel.classList.toggle("hidden"); return; }
       if (ev.target && ev.target.id === "signout-btn") {
+        stopOnline();
         GrokAuth.signOut().then(render);
       }
     });
