@@ -41439,8 +41439,8 @@ void main() {
   }
   async function duelDb() {
     const GA = window.GrokAuth;
+    if (GA && GA.whenReady) await GA.whenReady();
     if (!GA || !GA.usesOnlineAccounts || !GA.usesOnlineAccounts()) throw new Error("offline-site");
-    if (GA.whenReady) await GA.whenReady();
     if (!window.firebase || !GA.currentUid || !GA.currentUid()) throw new Error("signed-out");
     if (!firebase.database) await duelLoadScript("https://www.gstatic.com/firebasejs/" + (firebase.SDK_VERSION || "11.6.0") + "/firebase-database-compat.js");
     // Reuse the hub's existing RTDB instance. A second app.database(URL) call
@@ -42063,7 +42063,9 @@ void main() {
       u.searchParams.delete("join");
       history.replaceState({}, "", u.pathname + u.search + u.hash);
     } catch (e) {}
-    window.__ggJoinCityInvite({ mid });
+    const go = () => window.__ggJoinCityInvite({ mid });
+    if (window.GrokAuth && GrokAuth.whenReady) GrokAuth.whenReady().then(go).catch(() => go());
+    else go();
   }
   window.startCitySim = function startCitySim() {
     if (window.__CS_STARTED) return;
