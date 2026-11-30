@@ -1,15 +1,21 @@
 /**
  * Grok Games auth.
  *
- * Default backend: one shared password, verified against a salted SHA-256
- * hash baked into this file (the password itself is not stored here).
- * After the first correct entry on a browser, a persistent unlock token is
- * stored in localStorage so the launcher and every game stay unlocked,
- * including after the browser is closed.
+ * On the live HTTPS site, each person creates a unique name and a password
+ * on the first visit, then signs in with that name and password. After a
+ * correct sign-in, a persistent session token (not the password) is stored
+ * in localStorage so the launcher and every game stay signed in, including
+ * after the browser is closed. The account stays linked to this device.
+ * Account passwords are sent only to Firebase Authentication and are never
+ * written to Firestore or this file. Activity (last seen, games opened,
+ * feed searches, and pasted links) is stored on that account and is visible
+ * to the site owner. Online sessions also report live presence (account name
+ * and the current game or page) so the owner can see who is online and send
+ * that person an alert.
  *
- * To swap in an online backend later (for example Firebase, for cross-device
- * locking), implement the same methods as LocalBackend and call:
- *   GrokAuth.setBackend(yourBackend)
+ * The downloaded zip on file:// does not sign in or upload activity; open
+ * the live site to create an account or use Messages, multiplayer, and
+ * other online features.
  *
  * Backend contract:
  *   hasDeviceLock() -> boolean
@@ -21,21 +27,9 @@
  *     must reject with { code: "DEVICE_LOCKED" } and the same message when the
  *     username is not the one linked to this device
  *     must reject with { code: "BAD_PASSWORD" } on a wrong password
- *
- * On the live HTTPS site, a Firebase backend is used: each person creates a
- * username and password (the existing site password is required only to
- * register). Account passwords are sent only to Firebase Authentication and
- * are never written to Firestore or this file. Activity (last seen, games
- * opened, feed searches, and pasted links) is stored on that account and is
- * visible to the site owner. The downloaded zip on file:// still uses the
- * shared password and does not upload activity.
  */
 (function (global) {
   "use strict";
-
-  // Salted SHA-256 of the shared password (salt || utf8(password)).
-  var SHARED_SALT = "5bc4e9078136a45961a630abf3de3bf6";
-  var SHARED_HASH = "42d65c99323d830f26c443e64c0af30c56d1a7e3723fe566ff9cedc4ae812c2e";
 
   // v2 so pre-v1.11.3 per-user unlocks and hashes no longer count.
   var UNLOCK_KEY = "gg.unlock.v2";
@@ -48,45 +42,12 @@
   var ADMIN_UID = "Mv5DlgpDkKdNcAo2ET19icf67ho1";
   var FB_VERSION = "11.6.0";
   var ACTIVITY_NOTICE =
-    "Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner.";
-
-  function bytesToHex(buf) {
-    var u8 = new Uint8Array(buf);
-    var out = "";
-    for (var i = 0; i < u8.length; i++) out += u8[i].toString(16).padStart(2, "0");
-    return out;
-  }
-
-  function hexToBytes(hex) {
-    var a = new Uint8Array(hex.length / 2);
-    for (var i = 0; i < a.length; i++) a[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    return a;
-  }
-
-  function concat(a, b) {
-    var o = new Uint8Array(a.length + b.length);
-    o.set(a, 0);
-    o.set(b, a.length);
-    return o;
-  }
-
-  function sha256Salted(password, saltBytes) {
-    var data = concat(saltBytes, new TextEncoder().encode(password));
-    return crypto.subtle.digest("SHA-256", data).then(bytesToHex);
-  }
+    "Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner. The owner can also see when you are online and which game or page you are on, and can send you an alert.";
 
   function fail(code, message) {
     var err = new Error(message);
     err.code = code;
     return err;
-  }
-
-  function checkSharedPassword(password) {
-    if (!password) return Promise.reject(fail("VALIDATION", "Enter the password."));
-    return sha256Salted(password, hexToBytes(SHARED_SALT)).then(function (hash) {
-      if (hash !== SHARED_HASH) return Promise.reject(fail("BAD_PASSWORD", "Incorrect password."));
-      return { username: "player", at: Date.now() };
-    });
   }
 
   function normalizeUsername(raw) {
@@ -159,14 +120,11 @@
     },
 
     createAccount: function () {
-      return Promise.reject(fail("DEVICE_LOCKED", LOCK_MESSAGE));
+      return Promise.reject(fail("UNAVAILABLE", "Create an account on the online site."));
     },
 
-    signIn: function (username, password) {
-      var self = this;
-      return checkSharedPassword(password).then(function (account) {
-        return { username: self.linkedUsername() || username || "player", at: account.at };
-      });
+    signIn: function () {
+      return Promise.reject(fail("UNAVAILABLE", "Sign in on the online site."));
     }
   };
 
@@ -174,6 +132,7 @@
   var fbApp = null;
   var fbAuth = null;
   var fbDb = null;
+  var fbRtdb = null;
   var fbUser = null;
   var fbReady = false;
   var readyResolve;
@@ -242,7 +201,7 @@
   FirebaseBackend.prototype.hasDeviceLock = function () { return true; };
   FirebaseBackend.prototype.linkedUsername = function () { return getLinkedUsername(); };
 
-  FirebaseBackend.prototype.createAccount = function (username, password, sitePassword) {
+  FirebaseBackend.prototype.createAccount = function (username, password) {
     var self = this;
     var uname;
     var device = getDeviceId();
@@ -258,7 +217,6 @@
       if (!password || password.length < 6) {
         return Promise.reject(fail("VALIDATION", "Choose a password of at least 6 characters."));
       }
-      return checkSharedPassword(sitePassword);
     }).then(function () {
       return fbAuth.createUserWithEmailAndPassword(accountEmail(uname), password);
     }).then(function (cred) {
@@ -376,9 +334,9 @@
 
   function applyBlocked() {
     accountBlocked = true;
+    var cleared = stopPresence();
     stopBlockedWatch();
     clearUnlock();
-    fbUser = null;
     var go = function () {
       if (typeof GrokAuth.onBlocked === "function") {
         try { GrokAuth.onBlocked(); } catch (e) {}
@@ -387,11 +345,12 @@
         try { location.replace(url); } catch (e) { location.href = url; }
       }
     };
-    if (fbAuth) {
-      fbAuth.signOut().catch(function () {}).then(go);
-    } else {
-      go();
-    }
+    Promise.resolve(cleared).then(function () {
+      fbUser = null;
+      if (fbAuth) {
+        return fbAuth.signOut().catch(function () {});
+      }
+    }).then(go);
   }
 
   function startBlockedWatch() {
@@ -493,6 +452,231 @@
     return p.then(function () { return act ? writeActivity(act) : null; });
   }
 
+
+  var PAGE_TITLES = {
+    "tour-sim": "Tour Sim",
+    "city-sim": "City Sim",
+    "feed": "Link Player",
+    "messages": "Messages",
+    "casino": "Grok Casino",
+    "grok-blast": "Grok Blast",
+    "grok-snake": "Grok Snake",
+    "2048": "2048",
+    "g2048": "2048",
+    "grok-asylum": "Grok Asylum",
+    "grok-life": "Grok Life",
+    "mlb-gm": "MLB GM Mode"
+  };
+
+  function pageLabel(path) {
+    var game = gameIdFromPath(path);
+    if (game) return PAGE_TITLES[game] || game;
+    return "Hub";
+  }
+
+  var presenceState = {
+    started: false,
+    sid: null,
+    connUnsub: null,
+    beat: null,
+    meRef: null,
+    alertRef: null,
+    shownAlerts: null
+  };
+
+  function newSessionId() {
+    var id = "";
+    try {
+      if (global.crypto && crypto.randomUUID) id = crypto.randomUUID().replace(/-/g, "");
+    } catch (e) {}
+    if (!id || id.length < 8) {
+      id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    }
+    return id.slice(0, 20);
+  }
+
+  function presenceName() {
+    var u = getUnlock();
+    var name = (u && u.username) || getLinkedUsername() || "player";
+    name = String(name).trim();
+    if (!name) name = "player";
+    return name.length > 24 ? name.slice(0, 24) : name;
+  }
+
+  function writePresence() {
+    if (!presenceState.meRef) return;
+    var path = currentPath();
+    var page = pageLabel(path);
+    presenceState.meRef.set({
+      name: presenceName(),
+      at: firebase.database.ServerValue.TIMESTAMP,
+      page: page,
+      path: String(path || "/").slice(0, 200)
+    }).catch(function () {});
+  }
+
+  function ensureAlertStyle() {
+    if (document.getElementById("gg-owner-alert-style")) return;
+    var css = document.createElement("style");
+    css.id = "gg-owner-alert-style";
+    css.textContent =
+      "#gg-owner-alert{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;" +
+      "background:rgba(0,0,0,.55);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;padding:16px;}" +
+      "#gg-owner-alert .gg-box{width:min(420px,100%);background:#fff;color:#111;border-radius:14px;padding:22px 20px 18px;" +
+      "box-shadow:0 16px 50px rgba(0,0,0,.35);}" +
+      "#gg-owner-alert h2{margin:0 0 6px;font-size:18px;letter-spacing:-.03em;}" +
+      "#gg-owner-alert p{margin:0 0 16px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;}" +
+      "#gg-owner-alert .gg-sub{margin:0 0 10px;color:#555;font-size:12px;font-weight:600;}" +
+      "#gg-owner-alert button{height:40px;padding:0 16px;border:0;border-radius:8px;background:#111;color:#fff;" +
+      "font-size:14px;font-weight:650;cursor:pointer;width:100%;}";
+    document.head.appendChild(css);
+  }
+
+  function hideOwnerAlert() {
+    var el = document.getElementById("gg-owner-alert");
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    presenceState.currentAlertId = null;
+  }
+
+  function showOwnerAlert(item) {
+    if (!item) return;
+    var mount = function () {
+      if (!document.body) {
+        setTimeout(mount, 50);
+        return;
+      }
+      if (document.getElementById("gg-owner-alert")) return;
+      ensureAlertStyle();
+      var wrap = document.createElement("div");
+      wrap.id = "gg-owner-alert";
+      wrap.setAttribute("role", "alertdialog");
+      wrap.setAttribute("aria-modal", "true");
+      wrap.setAttribute("data-alert-id", item.id || "");
+      var data = item.data || {};
+      var from = data.from ? String(data.from) : "the site owner";
+      var message = data.text ? String(data.text) : "";
+      wrap.innerHTML =
+        '<div class="gg-box">' +
+          '<div class="gg-sub">Message from ' + escapeAlertHtml(from) + "</div>" +
+          "<h2>Alert</h2>" +
+          "<p>" + escapeAlertHtml(message) + "</p>" +
+          '<button type="button">OK</button>' +
+        "</div>";
+      var btn = wrap.querySelector("button");
+      btn.addEventListener("click", function () {
+        hideOwnerAlert();
+        if (item.ref) item.ref.remove().catch(function () {});
+        flushAlertQueue();
+      });
+      presenceState.currentAlertId = item.id;
+      document.body.appendChild(wrap);
+      try { btn.focus(); } catch (e) {}
+    };
+    mount();
+  }
+
+  function flushAlertQueue() {
+    if (document.getElementById("gg-owner-alert")) return;
+    var q = presenceState.alertQueue || [];
+    while (q.length && presenceState.shownAlerts && presenceState.shownAlerts[q[0].id] === "done") q.shift();
+    if (!q.length) return;
+    showOwnerAlert(q.shift());
+  }
+
+  function escapeAlertHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function startAlertWatch() {
+    if (!fbRtdb || !fbUser) return;
+    stopAlertWatch();
+    presenceState.shownAlerts = {};
+    presenceState.alertQueue = [];
+    presenceState.alertRef = fbRtdb.ref("alerts/" + fbUser.uid);
+    var ref = presenceState.alertRef;
+    var onAdd = ref.on("child_added", function (snap) {
+      var id = snap.key;
+      if (!id || (presenceState.shownAlerts && presenceState.shownAlerts[id])) return;
+      if (presenceState.shownAlerts) presenceState.shownAlerts[id] = true;
+      presenceState.alertQueue.push({ id: id, data: snap.val() || {}, ref: snap.ref });
+      flushAlertQueue();
+    });
+    var onRem = ref.on("child_removed", function (snap) {
+      if (presenceState.shownAlerts && snap.key) presenceState.shownAlerts[snap.key] = "done";
+      if (presenceState.alertQueue) {
+        presenceState.alertQueue = presenceState.alertQueue.filter(function (it) { return it.id !== snap.key; });
+      }
+      if (presenceState.currentAlertId === snap.key) {
+        hideOwnerAlert();
+        flushAlertQueue();
+      }
+    });
+    presenceState.alertUnsub = function () {
+      try { ref.off("child_added", onAdd); } catch (e) {}
+      try { ref.off("child_removed", onRem); } catch (e) {}
+    };
+  }
+
+  function stopAlertWatch() {
+    if (presenceState.alertUnsub) {
+      try { presenceState.alertUnsub(); } catch (e) {}
+      presenceState.alertUnsub = null;
+    }
+    presenceState.alertRef = null;
+    presenceState.shownAlerts = null;
+    presenceState.alertQueue = null;
+    hideOwnerAlert();
+  }
+
+  function startPresence() {
+    if (!onlineMode() || !fbRtdb || !fbUser || !firebase || !firebase.database) return;
+    if (presenceState.started && presenceState.meRef) {
+      writePresence();
+      return;
+    }
+    stopPresence(true);
+    presenceState.started = true;
+    presenceState.sid = newSessionId();
+    presenceState.meRef = fbRtdb.ref("presence/" + fbUser.uid + "/" + presenceState.sid);
+    var connected = fbRtdb.ref(".info/connected");
+    var connHandler = connected.on("value", function (s) {
+      if (s.val() === true && presenceState.meRef) {
+        presenceState.meRef.onDisconnect().remove().then(function () {
+          writePresence();
+        }).catch(function () { writePresence(); });
+      }
+    });
+    presenceState.connUnsub = function () {
+      try { connected.off("value", connHandler); } catch (e) {}
+    };
+    if (presenceState.beat) clearInterval(presenceState.beat);
+    presenceState.beat = setInterval(function () { writePresence(); }, 25000);
+    startAlertWatch();
+  }
+
+  function stopPresence(keepAuth) {
+    if (presenceState.beat) {
+      clearInterval(presenceState.beat);
+      presenceState.beat = null;
+    }
+    if (presenceState.connUnsub) {
+      try { presenceState.connUnsub(); } catch (e) {}
+      presenceState.connUnsub = null;
+    }
+    var removeP = Promise.resolve();
+    if (presenceState.meRef) {
+      try { presenceState.meRef.onDisconnect().cancel(); } catch (e) {}
+      try { removeP = presenceState.meRef.remove().catch(function () {}); } catch (e) {}
+    }
+    presenceState.meRef = null;
+    presenceState.sid = null;
+    presenceState.started = false;
+    if (!keepAuth) stopAlertWatch();
+    return removeP;
+  }
+
   function isUnlocked() {
     if (onlineMode()) return !!(fbUser && getUnlock() && getUnlock().ok);
     var u = getUnlock();
@@ -534,9 +718,10 @@
 
     linkedUsername: function () { return backend.linkedUsername(); },
 
-    createAccount: function (username, password, sitePassword) {
-      return backend.createAccount(username, password, sitePassword).then(persistUnlock).then(function (account) {
+    createAccount: function (username, password) {
+      return backend.createAccount(username, password).then(persistUnlock).then(function (account) {
         touchLastSeen({ type: "page", path: currentPath(), at: Date.now() });
+        startPresence();
         return account;
       });
     },
@@ -544,26 +729,22 @@
     signIn: function (username, password) {
       return backend.signIn(username, password).then(persistUnlock).then(function (account) {
         touchLastSeen({ type: "page", path: currentPath(), at: Date.now() });
+        startPresence();
         return account;
       });
     },
 
-    enterPassword: function (password) {
-      if (onlineMode() && backend && backend.name === "firebase") {
-        return Promise.reject(fail("VALIDATION", "Sign in with your name and password, or create an account."));
-      }
-      return checkSharedPassword(password).then(persistUnlock);
-    },
-
     signOut: function () {
+      var done = stopPresence();
       stopBlockedWatch();
       accountBlocked = false;
       clearUnlock();
-      if (fbAuth) {
-        return fbAuth.signOut().then(function () { fbUser = null; });
-      }
-      setSession(null);
-      return Promise.resolve();
+      return Promise.resolve(done).then(function () {
+        if (fbAuth) {
+          return fbAuth.signOut().then(function () { fbUser = null; });
+        }
+        setSession(null);
+      });
     },
 
     logActivity: function (payload) {
@@ -590,6 +771,7 @@
         if (this.isSignedIn()) {
           touchLastSeen();
           startBlockedWatch();
+          startPresence();
           return true;
         }
         try { location.replace(launcherUrl()); } catch (e) { location.href = launcherUrl(); }
@@ -605,6 +787,7 @@
         } else if (self.isSignedIn()) {
           touchLastSeen();
           startBlockedWatch();
+          startPresence();
         } else {
           try { location.replace(launcherUrl()); } catch (e) { location.href = launcherUrl(); }
         }
@@ -634,12 +817,16 @@
         return loadScript(gstatic + "firebase-auth-compat.js");
       }).then(function () {
         return loadScript(gstatic + "firebase-firestore-compat.js");
+      }).then(function () {
+        return loadScript(gstatic + "firebase-database-compat.js").catch(function () {});
       }).then(function () { return cfg; });
     }).then(function (cfg) {
       if (!global.firebase) throw new Error("Firebase SDK failed to load");
+      if (!cfg.databaseURL) cfg.databaseURL = "https://grok-games-hub-default-rtdb.firebaseio.com";
       fbApp = firebase.apps && firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(cfg);
       fbAuth = firebase.auth();
       fbDb = firebase.firestore();
+      try { fbRtdb = firebase.database ? firebase.database() : null; } catch (e) { fbRtdb = null; }
       backend = new FirebaseBackend();
       return new Promise(function (resolve) {
         var unsub = fbAuth.onAuthStateChanged(function (user) {
@@ -652,6 +839,7 @@
               persistUnlock({ username: name, uid: fbUser.uid, at: Date.now() });
             }
             startBlockedWatch();
+            startPresence();
           } else if (getUnlock() && getUnlock().ok) {
             // Stale local unlock from the old shared-password gate, or a dropped session.
             clearUnlock();

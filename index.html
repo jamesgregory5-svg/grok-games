@@ -302,8 +302,8 @@
       <div class="userbar hidden" id="userbar"></div>
     </header>
     <section class="auth hidden" id="auth-panel">
-      <h2 id="auth-title">Enter password</h2>
-      <p class="lead" id="auth-lead">Enter the password once on this device. After that, the games open without asking again, even after you close the browser.</p>
+      <h2 id="auth-title">Create an account</h2>
+      <p class="lead" id="auth-lead">Enter your name and a password. Names have to be unique. After you create an account, this device stays signed in, even after you close the browser.</p>
       <p class="notice" id="auth-notice">Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner.</p>
       <form id="auth-form" autocomplete="on">
         <label id="user-label" class="hidden">Your name
@@ -312,11 +312,8 @@
         <label id="pass-label">Password
           <input id="auth-pass" name="password" type="password" autocomplete="current-password">
         </label>
-        <label id="site-label" class="hidden">Site password
-          <input id="auth-site" name="site-password" type="password" autocomplete="off">
-        </label>
         <p class="error" id="auth-error" role="alert"></p>
-        <button type="submit" id="auth-submit">Unlock</button>
+        <button type="submit" id="auth-submit">Create account</button>
       </form>
       <p class="auth-switch hidden" id="auth-switch"></p>
     </section>
@@ -334,7 +331,7 @@
        online: true = in the downloaded zip (file://), the tile opens the live
        web.app version instead, so sign-in and online features work.
        Tour Sim stays local in the zip so career saves (localStorage on file://) still show. */
-    const HUB_BUILD = "1.19.29";
+    const HUB_BUILD = "1.19.30";
     const ONLINE_BASE = "https://grok-games-hub.web.app/";
     function tileHref(g) {
       if (g.online && location.protocol === "file:") {
@@ -363,7 +360,7 @@
         id: "feed",
         title: "Link Player",
         description: "Opens SafeShare in a new tab.",
-        href: "games/feed/index.html?build=1.19.29",
+        href: "games/feed/index.html?build=1.19.30",
         accent: "linear-gradient(160deg, #2a2a2e 0%, #111 55%, #c41212 100%)",
         cta: "Open"
       },
@@ -372,7 +369,7 @@
         online: true,
         title: "Messages",
         description: "Text other players. Plain text, one-on-one chats.",
-        href: "games/messages/index.html?build=1.19.29",
+        href: "games/messages/index.html?build=1.19.30",
         accent: "linear-gradient(160deg, #ffffff 0%, #e9edf2 50%, #9aa4b1 100%)",
         cta: "Open"
       },
@@ -438,8 +435,6 @@
     const userLabel = document.getElementById("user-label");
     const userInput = document.getElementById("auth-user");
     const passInput = document.getElementById("auth-pass");
-    const siteLabel = document.getElementById("site-label");
-    const siteInput = document.getElementById("auth-site");
     const errorEl = document.getElementById("auth-error");
     const submitBtn = document.getElementById("auth-submit");
     const switchEl = document.getElementById("auth-switch");
@@ -473,32 +468,27 @@
       launcherNotice.textContent = text;
     }
 
+    function defaultAuthMode() {
+      var linked = GrokAuth.linkedUsername && GrokAuth.linkedUsername();
+      return linked ? "signin" : "create";
+    }
+
     function setMode(mode) {
       authMode = mode;
       errorEl.textContent = "";
-      var online = GrokAuth.usesOnlineAccounts();
-      userLabel.classList.toggle("hidden", !online);
-      siteLabel.classList.toggle("hidden", !(online && mode === "create"));
-      switchEl.classList.toggle("hidden", !online);
-      userInput.required = online;
+      userLabel.classList.remove("hidden");
+      switchEl.classList.remove("hidden");
+      userInput.required = true;
       passInput.required = true;
-      siteInput.required = online && mode === "create";
       passInput.autocomplete = mode === "create" ? "new-password" : "current-password";
-      if (!online) {
-        titleEl.textContent = "Enter password";
-        leadEl.textContent = "Enter the password once on this device. After that, the games open without asking again, even after you close the browser.";
-        submitBtn.textContent = "Unlock";
-        switchEl.innerHTML = "";
-        return;
-      }
       if (mode === "create") {
         titleEl.textContent = "Create an account";
-        leadEl.textContent = "Enter your name and a password for this site. You also need the site password to register. This device will stay linked to your account.";
+        leadEl.textContent = "Enter your name and a password. Names have to be unique. After you create an account, this device stays signed in, even after you close the browser.";
         submitBtn.textContent = "Create account";
         switchEl.innerHTML = 'Already have an account? <button type="button" id="to-signin">Sign in</button>';
       } else {
         titleEl.textContent = "Sign in";
-        leadEl.textContent = "Sign in with your name and password. This device will stay linked to your account.";
+        leadEl.textContent = "Sign in with your name and password. This device stays signed in, even after you close the browser.";
         submitBtn.textContent = "Sign in";
         switchEl.innerHTML = 'New here? <button type="button" id="to-create">Create an account</button>';
       }
@@ -544,10 +534,19 @@
       panel.classList.remove("hidden");
       errorEl.textContent = "";
       form.reset();
-      setMode(GrokAuth.usesOnlineAccounts() ? "signin" : "unlock");
+      setMode(defaultAuthMode());
       setTimeout(function () {
-        try { (GrokAuth.usesOnlineAccounts() ? userInput : passInput).focus(); } catch (e) {}
+        try { userInput.focus(); } catch (e) {}
       }, 0);
+    }
+
+    function showAuthUnavailable() {
+      hideAll();
+      panel.classList.remove("hidden");
+      titleEl.textContent = "Sign-in unavailable";
+      leadEl.textContent = "Online accounts are not available right now. Try again in a little while.";
+      form.classList.add("hidden");
+      switchEl.classList.add("hidden");
     }
 
     function render() {
@@ -560,6 +559,14 @@
         }
         return;
       }
+      if (!GrokAuth.usesOnlineAccounts()) {
+        // file:// zip: no account gate (games already skip the session check).
+        // https with Firebase down: don't open the hub ungated.
+        if (location.protocol === "https:") showAuthUnavailable();
+        else showLauncher();
+        return;
+      }
+      form.classList.remove("hidden");
       if (GrokAuth.isSignedIn()) showLauncher();
       else showAuth();
     }
@@ -574,12 +581,8 @@
         if (err && err.code === "BLOCKED") { render(); return; }
         errorEl.textContent = (err && err.message) ? err.message : "Something went wrong.";
       };
-      if (!GrokAuth.usesOnlineAccounts() || authMode === "unlock") {
-        GrokAuth.enterPassword(passInput.value).then(function () { done(); render(); }).catch(fail);
-        return;
-      }
       if (authMode === "create") {
-        GrokAuth.createAccount(userInput.value, passInput.value, siteInput.value).then(function () { done(); render(); }).catch(fail);
+        GrokAuth.createAccount(userInput.value, passInput.value).then(function () { done(); render(); }).catch(fail);
         return;
       }
       GrokAuth.signIn(userInput.value, passInput.value).then(function () { done(); render(); }).catch(fail);

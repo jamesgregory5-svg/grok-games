@@ -6,6 +6,7 @@ window.GG_FIREBASE_CONFIG = {
   "apiKey": "AIzaSyDX2NsxsZRCoNkx0Hy4klXRjcPcKjEwYLQ",
   "authDomain": "grok-games-hub.firebaseapp.com",
   "projectId": "grok-games-hub",
+  "databaseURL": "https://grok-games-hub-default-rtdb.firebaseio.com",
   "storageBucket": "grok-games-hub.firebasestorage.app",
   "messagingSenderId": "947307543226",
   "appId": "1:947307543226:web:84b78f269669cf10a42083"

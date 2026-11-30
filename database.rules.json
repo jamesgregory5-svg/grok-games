@@ -142,6 +142,50 @@
           }
         }
       }
+    },
+    "presence": {
+      "$uid": {
+        "$sid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || ($sid.length >= 8 && $sid.length <= 28 && newData.hasChildren(['name', 'at', 'page']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000 && newData.child('page').isString() && newData.child('page').val().length > 0 && newData.child('page').val().length <= 80)",
+          "name": {
+            ".validate": true
+          },
+          "at": {
+            ".validate": true
+          },
+          "page": {
+            ".validate": true
+          },
+          "path": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "alerts": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === 'Mv5DlgpDkKdNcAo2ET19icf67ho1')",
+        "$id": {
+          ".write": "auth != null && ((auth.uid === 'Mv5DlgpDkKdNcAo2ET19icf67ho1' && (!newData.exists() || (newData.hasChildren(['text', 'at']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber()))) || (auth.uid === $uid && data.exists() && !newData.exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['text', 'at']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber())",
+          "text": {
+            ".validate": true
+          },
+          "at": {
+            ".validate": true
+          },
+          "from": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
