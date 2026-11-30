@@ -41492,14 +41492,35 @@ void main() {
     L.render = () => {
       const now = Date.now() + offset;
       const rows = Object.keys(L.players).filter((k) => k !== uid && L.players[k] && now - (L.players[k].at || 0) < 7e4);
-      note.textContent = rows.length ? "Players in City Sim right now \u2014 click a name to challenge them." : "Nobody else is playing City Sim right now. Leave this open, or play Offline.";
-      list.innerHTML = rows.map((k) => {
+      const seen = {};
+      const targets = [];
+      rows.forEach((k) => {
         const p = L.players[k];
         const busy = p.state === "duel";
-        return '<button type="button" class="duel-player" data-uid="' + duelEsc(k) + '"' + (busy ? " disabled" : "") + "><b>" + duelEsc(p.name) + "</b><span>" + (busy ? "in a duel" : "challenge") + "</span></button>";
+        seen[k] = true;
+        targets.push({ uid: k, name: p.name, busy, where: busy ? "in a duel" : "in City Sim" });
+      });
+      (L.hubList || []).forEach((u) => {
+        if (!u || u.uid === uid || seen[u.uid] || u.me) return;
+        seen[u.uid] = true;
+        const where = u.pages && u.pages.length ? "on " + u.pages.join(", ") : "online";
+        targets.push({ uid: u.uid, name: u.name, busy: false, where });
+      });
+      targets.sort((a, b) => String(a.name || "").toLowerCase() < String(b.name || "").toLowerCase() ? -1 : 1);
+      L.targets = {};
+      targets.forEach((r) => { L.targets[r.uid] = r; });
+      note.textContent = targets.length
+        ? "Players online \u2014 click a name to challenge them. They get a notification even if they are in another game."
+        : "Nobody else is online right now. Leave this open, or play Offline.";
+      list.innerHTML = targets.map((r) => {
+        return '<button type="button" class="duel-player" data-uid="' + duelEsc(r.uid) + '"' + (r.busy ? " disabled" : "") + "><b>" + duelEsc(r.name) + "</b><span>" + duelEsc(r.busy ? r.where : "challenge \u00b7 " + r.where) + "</span></button>";
       }).join("");
       list.querySelectorAll("[data-uid]").forEach((b) => b.addEventListener("click", () => duelChallenge(b.getAttribute("data-uid"))));
     };
+    L.hubList = [];
+    if (window.GrokAuth && GrokAuth.watchOnline) {
+      L.unsubOnline = GrokAuth.watchOnline((list) => { L.hubList = list || []; L.render(); });
+    }
     db.ref("citysim/presence").on("value", (s) => {
       L.players = s.val() || {};
       L.render();
@@ -41521,7 +41542,7 @@ void main() {
   async function duelChallenge(oppUid) {
     const L = duelLobby;
     if (!L || L.outgoing || NET) return;
-    const opp = L.players[oppUid];
+    const opp = (L.targets && L.targets[oppUid]) || L.players[oppUid];
     if (!opp) return;
     const bestOf = +($("duelOnline").querySelector(".duel-bo .on") || { dataset: { bo: 3 } }).dataset.bo || 3;
     const mid = L.db.ref("citysim/matches").push().key;
@@ -41543,7 +41564,7 @@ void main() {
           L.outgoing = null;
           duelToast(opp.name + " didn't answer.");
         }
-      }, 3e4);
+      }, 12e4);
       inv.on("value", (s) => {
         const v = s.val();
         if (!v || !L.outgoing || L.outgoing.mid !== mid) return;
@@ -41571,9 +41592,6 @@ void main() {
     const L = duelLobby;
     if (!L || !v || v.status !== "pending" || NET) return;
     L.invite = Object.assign({ from }, v);
-    const box = $("duelInvite");
-    box.querySelector("p").textContent = (v.fromName || "Someone") + " challenges you to a best-of-" + (v.bestOf || 3) + " duel!";
-    box.classList.add("show");
   }
   function duelCloseInvite() {
     const box = $("duelInvite");
@@ -42008,6 +42026,39 @@ void main() {
     $("duelMenu").classList.add("show");
     if (duelLobby) try { duelLobby.setState("lobby"); duelLobby.render(); } catch (e) {}
   }
+  async function duelJoinMid(mid) {
+    const L = duelLobby;
+    if (!L || !mid || NET) return;
+    const snap = await L.db.ref("citysim/matches/" + mid).once("value");
+    const m = snap.val();
+    if (!m) throw new Error("gone");
+    const oppUid = m.host === L.uid ? m.guest : m.host;
+    const oppName = (m.players && m.players[oppUid]) || "Player";
+    duelJoinMatch(mid, m.host === L.uid, oppUid, oppName, m.bestOf, m.seed);
+  }
+  window.__ggJoinCityInvite = function (item) {
+    const mid = item && item.mid;
+    if (!mid) return;
+    (async () => {
+      try {
+        if (!duelLobby) await duelOpenLobby();
+        await duelJoinMid(mid);
+      } catch (e) {
+        duelToast("Could not join that duel.");
+      }
+    })();
+  };
+  function duelMaybeJoinFromLink() {
+    let mid = "";
+    try { mid = new URLSearchParams(location.search || "").get("join") || ""; } catch (e) {}
+    if (!mid) return;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("join");
+      history.replaceState({}, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+    window.__ggJoinCityInvite({ mid });
+  }
   window.startCitySim = function startCitySim() {
     if (window.__CS_STARTED) return;
     window.__CS_STARTED = true;
@@ -42019,6 +42070,7 @@ void main() {
       lastT = performance.now() / 1e3;
       requestAnimationFrame(loop);
       showMenu();
+      try { duelMaybeJoinFromLink(); } catch (e) {}
       const ver = $("ver");
       if (ver) ver.textContent = window.VERSION || "v3.14.1";
       try {

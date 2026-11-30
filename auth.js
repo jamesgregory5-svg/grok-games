@@ -530,7 +530,11 @@
       "#gg-owner-alert p{margin:0 0 16px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;}" +
       "#gg-owner-alert .gg-sub{margin:0 0 10px;color:#555;font-size:12px;font-weight:600;}" +
       "#gg-owner-alert button{height:40px;padding:0 16px;border:0;border-radius:8px;background:#111;color:#fff;" +
-      "font-size:14px;font-weight:650;cursor:pointer;width:100%;}";
+      "font-size:14px;font-weight:650;cursor:pointer;width:100%;}" +
+      "#gg-owner-alert .gg-actions{display:flex;gap:8px;}" +
+      "#gg-owner-alert .gg-actions button{width:auto;flex:1;}" +
+      "#gg-owner-alert .gg-actions button.gg-alt{background:#eee;color:#111;}" +
+      "#gg-owner-alert .gg-actions button.gg-alt:hover{background:#e2e2e2;}";
     document.head.appendChild(css);
   }
 
@@ -538,6 +542,30 @@
     var el = document.getElementById("gg-owner-alert");
     if (el && el.parentNode) el.parentNode.removeChild(el);
     presenceState.currentAlertId = null;
+  }
+
+  function gamesPageUrl(game, query) {
+    var path = String((location && location.pathname) || "/");
+    var root;
+    var m = path.match(/^(.*?\/)games\/[^/]+(?:\/|$)/);
+    if (m) root = m[1];
+    else {
+      root = path.replace(/[^/]+$/, "");
+      if (!root) root = "/";
+    }
+    return root + "games/" + game + "/index.html" + (query ? "?" + query : "");
+  }
+
+  function onMessagesPage() {
+    return /\/games\/messages(?:\/|$)/.test(String((location && location.pathname) || ""));
+  }
+
+  function onCitySimPage() {
+    return /\/games\/city-sim(?:\/|$)/.test(String((location && location.pathname) || ""));
+  }
+
+  function onTourSimPage() {
+    return /\/games\/tour-sim(?:\/|$)/.test(String((location && location.pathname) || ""));
   }
 
   function showOwnerAlert(item) {
@@ -548,33 +576,146 @@
         return;
       }
       if (document.getElementById("gg-owner-alert")) return;
+      if (item.kind === "message" && window.__msgOpenCid && window.__msgOpenCid === item.cid) {
+        markNoticeDone(item.id);
+        flushAlertQueue();
+        return;
+      }
       ensureAlertStyle();
       var wrap = document.createElement("div");
       wrap.id = "gg-owner-alert";
       wrap.setAttribute("role", "alertdialog");
       wrap.setAttribute("aria-modal", "true");
       wrap.setAttribute("data-alert-id", item.id || "");
-      var data = item.data || {};
-      var from = data.from ? String(data.from) : "the site owner";
-      var message = data.text ? String(data.text) : "";
-      wrap.innerHTML =
-        '<div class="gg-box">' +
-          '<div class="gg-sub">Message from ' + escapeAlertHtml(from) + "</div>" +
-          "<h2>Alert</h2>" +
-          "<p>" + escapeAlertHtml(message) + "</p>" +
-          '<button type="button">OK</button>' +
-        "</div>";
-      var btn = wrap.querySelector("button");
-      btn.addEventListener("click", function () {
+      var html;
+      if (item.kind === "message") {
+        html =
+          '<div class="gg-box">' +
+            '<div class="gg-sub">New message</div>' +
+            "<h2>" + escapeAlertHtml(item.fromName || "Someone") + "</h2>" +
+            "<p>" + escapeAlertHtml(item.preview || "") + "</p>" +
+            '<div class="gg-actions">' +
+              '<button type="button" data-act="open">Open</button>' +
+              '<button type="button" class="gg-alt" data-act="dismiss">Dismiss</button>' +
+            "</div>" +
+          "</div>";
+      } else if (item.kind === "invite") {
+        var gameName = item.game === "tour-sim" ? "Tour Sim" : "City Sim";
+        var detail = item.game === "tour-sim"
+          ? (item.fromName || "Someone") + " invited you to a Tour Sim room."
+          : (item.fromName || "Someone") + " challenges you to a best-of-" + (item.bestOf || 3) + " City Sim duel.";
+        html =
+          '<div class="gg-box">' +
+            '<div class="gg-sub">' + escapeAlertHtml(gameName) + "</div>" +
+            "<h2>Play together?</h2>" +
+            "<p>" + escapeAlertHtml(detail) + "</p>" +
+            '<div class="gg-actions">' +
+              '<button type="button" data-act="join">Join</button>' +
+              '<button type="button" class="gg-alt" data-act="decline">Decline</button>' +
+            "</div>" +
+          "</div>";
+      } else {
+        var data = item.data || {};
+        var from = data.from ? String(data.from) : "the site owner";
+        var message = data.text ? String(data.text) : "";
+        html =
+          '<div class="gg-box">' +
+            '<div class="gg-sub">Message from ' + escapeAlertHtml(from) + "</div>" +
+            "<h2>Alert</h2>" +
+            "<p>" + escapeAlertHtml(message) + "</p>" +
+            '<button type="button" data-act="ok">OK</button>' +
+          "</div>";
+      }
+      wrap.innerHTML = html;
+      wrap.addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest && ev.target.closest("button[data-act]");
+        if (!btn) return;
+        var act = btn.getAttribute("data-act");
         hideOwnerAlert();
-        if (item.ref) item.ref.remove().catch(function () {});
+        markNoticeDone(item.id);
+        if (act === "ok") {
+          if (item.ref) item.ref.remove().catch(function () {});
+        } else if (act === "open") {
+          openMessageNotice(item);
+        } else if (act === "join") {
+          answerInviteNotice(item, true);
+        } else if (act === "decline") {
+          answerInviteNotice(item, false);
+        }
         flushAlertQueue();
       });
       presenceState.currentAlertId = item.id;
       document.body.appendChild(wrap);
-      try { btn.focus(); } catch (e) {}
+      try {
+        var first = wrap.querySelector("button");
+        if (first) first.focus();
+      } catch (e) {}
     };
     mount();
+  }
+
+  function markNoticeDone(id) {
+    if (id && presenceState.shownAlerts) presenceState.shownAlerts[id] = "done";
+  }
+
+  function openMessageNotice(item) {
+    if (!item || !item.cid) return;
+    if (typeof window.__msgOpenChat === "function") {
+      try { window.__msgOpenChat(item.cid); return; } catch (e) {}
+    }
+    if (onMessagesPage()) {
+      try { location.replace(gamesPageUrl("messages", "c=" + encodeURIComponent(item.cid))); return; } catch (e) {}
+    }
+    location.href = gamesPageUrl("messages", "c=" + encodeURIComponent(item.cid));
+  }
+
+  function answerInviteNotice(item, yes) {
+    if (!item) return;
+    var after = function () {
+      if (!yes) return;
+      if (item.game === "city-sim") {
+        if (typeof window.__ggJoinCityInvite === "function") {
+          try { window.__ggJoinCityInvite(item); return; } catch (e) {}
+        }
+        location.href = gamesPageUrl("city-sim", "join=" + encodeURIComponent(item.mid || ""));
+        return;
+      }
+      if (item.game === "tour-sim") {
+        if (typeof window.__ggJoinTourInvite === "function") {
+          try { window.__ggJoinTourInvite(item); return; } catch (e) {}
+        }
+        location.href = gamesPageUrl("tour-sim", "join=" + encodeURIComponent(item.code || ""));
+      }
+    };
+    if (item.ref && yes !== undefined) {
+      item.ref.update({ status: yes ? "accepted" : "declined" }).then(after).catch(function () {
+        if (yes) after();
+      });
+    } else {
+      after();
+    }
+  }
+
+  function enqueueNotice(item) {
+    if (!item || !item.id) return;
+    if (presenceState.shownAlerts && presenceState.shownAlerts[item.id]) return;
+    if (!presenceState.shownAlerts) presenceState.shownAlerts = {};
+    if (!presenceState.alertQueue) presenceState.alertQueue = [];
+    presenceState.shownAlerts[item.id] = true;
+    presenceState.alertQueue.push(item);
+    flushAlertQueue();
+  }
+
+  function dropNotice(id) {
+    if (!id) return;
+    if (presenceState.shownAlerts) presenceState.shownAlerts[id] = "done";
+    if (presenceState.alertQueue) {
+      presenceState.alertQueue = presenceState.alertQueue.filter(function (it) { return it.id !== id; });
+    }
+    if (presenceState.currentAlertId === id) {
+      hideOwnerAlert();
+      flushAlertQueue();
+    }
   }
 
   function flushAlertQueue() {
@@ -582,13 +723,94 @@
     var q = presenceState.alertQueue || [];
     while (q.length && presenceState.shownAlerts && presenceState.shownAlerts[q[0].id] === "done") q.shift();
     if (!q.length) return;
-    showOwnerAlert(q.shift());
+    var next = q.shift();
+    if (next.kind === "message" && window.__msgOpenCid && window.__msgOpenCid === next.cid) {
+      markNoticeDone(next.id);
+      flushAlertQueue();
+      return;
+    }
+    showOwnerAlert(next);
   }
 
   function escapeAlertHtml(s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
     });
+  }
+
+  function startInviteWatch(path, game, fields) {
+    if (!fbRtdb || !fbUser) return function () {};
+    var ref = fbRtdb.ref(path + fbUser.uid);
+    var lastId = {};
+    var apply = function (snap) {
+      var from = snap.key;
+      var v = snap.val() || {};
+      var prev = lastId[from];
+      if (!from || v.status !== "pending") {
+        if (prev) dropNotice(prev);
+        delete lastId[from];
+        return;
+      }
+      var token = v.mid || v.code || "";
+      var id = game + ":" + from + ":" + token;
+      if (prev && prev !== id) dropNotice(prev);
+      lastId[from] = id;
+      var item = { kind: "invite", id: id, game: game, from: from, fromName: v.fromName || "Someone", ref: snap.ref };
+      (fields || []).forEach(function (k) { item[k] = v[k]; });
+      enqueueNotice(item);
+    };
+    var onAdd = ref.on("child_added", apply);
+    var onCh = ref.on("child_changed", apply);
+    var onRem = ref.on("child_removed", function (snap) {
+      var prev = lastId[snap.key];
+      if (prev) dropNotice(prev);
+      delete lastId[snap.key];
+    });
+    return function () {
+      try { ref.off("child_added", onAdd); } catch (e) {}
+      try { ref.off("child_changed", onCh); } catch (e) {}
+      try { ref.off("child_removed", onRem); } catch (e) {}
+    };
+  }
+
+  function startMessageWatch() {
+    if (!fbDb || !fbUser || !fbDb.collection) return function () {};
+    var primed = false;
+    var seen = {};
+    var q = fbDb.collection("conversations").where("members", "array-contains", fbUser.uid);
+    var unsub = q.onSnapshot(function (snap) {
+      if (!primed) {
+        snap.forEach(function (doc) {
+          var c = doc.data() || {};
+          seen[doc.id] = c.lastAt || 0;
+        });
+        primed = true;
+        return;
+      }
+      snap.docChanges().forEach(function (ch) {
+        if (ch.type === "removed") return;
+        var c = ch.doc.data() || {};
+        var cid = ch.doc.id;
+        var at = c.lastAt || 0;
+        if (c.lastFrom && c.lastFrom === fbUser.uid) {
+          seen[cid] = at;
+          return;
+        }
+        if (!c.lastFrom || at <= (seen[cid] || 0)) return;
+        seen[cid] = at;
+        if (window.__msgOpenCid && window.__msgOpenCid === cid) return;
+        var names = c.names || {};
+        var fromName = names[c.lastFrom] || "Someone";
+        enqueueNotice({
+          kind: "message",
+          id: "msg:" + cid + ":" + at,
+          cid: cid,
+          fromName: fromName,
+          preview: String(c.lastText || "").slice(0, 120)
+        });
+      });
+    }, function () {});
+    return function () { try { unsub(); } catch (e) {} };
   }
 
   function startAlertWatch() {
@@ -600,24 +822,21 @@
     var ref = presenceState.alertRef;
     var onAdd = ref.on("child_added", function (snap) {
       var id = snap.key;
-      if (!id || (presenceState.shownAlerts && presenceState.shownAlerts[id])) return;
-      if (presenceState.shownAlerts) presenceState.shownAlerts[id] = true;
-      presenceState.alertQueue.push({ id: id, data: snap.val() || {}, ref: snap.ref });
-      flushAlertQueue();
+      if (!id) return;
+      enqueueNotice({ kind: "alert", id: id, data: snap.val() || {}, ref: snap.ref });
     });
     var onRem = ref.on("child_removed", function (snap) {
-      if (presenceState.shownAlerts && snap.key) presenceState.shownAlerts[snap.key] = "done";
-      if (presenceState.alertQueue) {
-        presenceState.alertQueue = presenceState.alertQueue.filter(function (it) { return it.id !== snap.key; });
-      }
-      if (presenceState.currentAlertId === snap.key) {
-        hideOwnerAlert();
-        flushAlertQueue();
-      }
+      dropNotice(snap.key);
     });
+    var stopCity = startInviteWatch("citysim/invites/", "city-sim", ["mid", "bestOf"]);
+    var stopTour = startInviteWatch("toursim/invites/", "tour-sim", ["code"]);
+    var stopMsg = startMessageWatch();
     presenceState.alertUnsub = function () {
       try { ref.off("child_added", onAdd); } catch (e) {}
       try { ref.off("child_removed", onRem); } catch (e) {}
+      try { stopCity(); } catch (e) {}
+      try { stopTour(); } catch (e) {}
+      try { stopMsg(); } catch (e) {}
     };
   }
 

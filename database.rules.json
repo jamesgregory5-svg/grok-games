@@ -143,6 +143,36 @@
         }
       }
     },
+    "toursim": {
+      "invites": {
+        "$to": {
+          ".read": "auth != null && auth.uid === $to",
+          "$from": {
+            ".read": "auth != null && (auth.uid === $from || auth.uid === $to)",
+            ".write": "auth != null && (auth.uid === $from || (auth.uid === $to && data.exists() && (!newData.exists() || (newData.child('from').val() === data.child('from').val() && newData.child('code').val() === data.child('code').val() && newData.child('fromName').val() === data.child('fromName').val() && newData.child('at').val() === data.child('at').val()))))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['from', 'fromName', 'code', 'at', 'status']) && newData.child('from').val() === $from && $from !== $to)",
+            "from": {
+              ".validate": "newData.isString()"
+            },
+            "fromName": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+            },
+            "code": {
+              ".validate": "newData.isString() && newData.val().length === 5"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "status": {
+              ".validate": "newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'declined'"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
     "presence": {
       "$uid": {
         "$sid": {

@@ -274,6 +274,7 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
   function openChat(c) {
     if (unsubChat) { unsubChat(); unsubChat = null; }
     cur = { id: c.id, data: c };
+    window.__msgOpenCid = c.id;
     olderDocs = []; liveDocs = []; pending = []; oldestSnap = null; hasOlder = false;
     var n = nameOf(c, otherUid(c));
     $("chat-name").textContent = n;
@@ -404,6 +405,7 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
   $("chat-back").addEventListener("click", function () {
     if (unsubChat) { unsubChat(); unsubChat = null; }
     cur = null;
+    window.__msgOpenCid = null;
     show("v-list");
     renderList();
   });
@@ -454,6 +456,18 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
     });
     show("v-list");
     watchList(true);
+    window.__msgOpenChat = function (cid) {
+      if (!cid || !db) return;
+      db.collection("conversations").doc(cid).get().then(function (snap) {
+        if (!snap.exists) return;
+        var c = snap.data();
+        c.id = snap.id;
+        openChat(c);
+      }).catch(function () {});
+    };
+    var want = null;
+    try { want = new URLSearchParams(location.search || "").get("c") || new URLSearchParams(location.search || "").get("chat"); } catch (e) {}
+    if (want) window.__msgOpenChat(want);
   });
 })();
 </script>
