@@ -176,7 +176,10 @@
 
   <script>
   (function () {
-    var LIVE_URL = "https://grok-games-hub.web.app/games/feed/";
+    /* BUILD changes every release so browsers can't reuse an old cached copy
+       of the hosted page (the old Shorts feed) inside the zip's frame. */
+    var BUILD = "1.19.14";
+    var LIVE_URL = "https://grok-games-hub.web.app/games/feed/?build=" + BUILD;
     var LIVE_ORIGIN = "https://grok-games-hub.web.app";
 
     function parseYouTubeTime(t) {

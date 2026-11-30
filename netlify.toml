@@ -4,3 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# HTML and scripts revalidate on every load so an old page is never reused.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
