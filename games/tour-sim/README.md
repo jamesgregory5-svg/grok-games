@@ -1,8 +1,15 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.15.0, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.15.1, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.15.1
+
+- **Zip copy opens locally again.** The v1.19.25 hub zip sent the Tour Sim tile to the online site (`web.app`), which uses a different browser storage origin, so existing career saves on the downloaded copy looked like they had disappeared. They were not deleted. The tile opens the local file again, and those saves show if you open Tour Sim from the same folder you used before.
+- **Career opens on the save-slot list.** Entering Career always lands on Career saves (the three slots), not the career hub or the new-career intro.
+- **Export / Import saves.** From the Career saves screen you can download a save file or copy a save code, then import it on the online site (or another zip) so careers can move between copies.
+- From the zip, Multiplayer opens the online site and can bring your career saves with you in the link (they are not sent to the server; they stay in the page address). If the link is too large, use Export / Import instead.
 
 ## v1.15.0
 
