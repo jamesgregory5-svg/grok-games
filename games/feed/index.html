@@ -93,6 +93,33 @@
     cursor: pointer;
   }
   #watch-btn:hover { background: #ececec; }
+  #safeshare-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border-radius: 16px;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.14);
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    padding: 13px 20px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  #safeshare-btn:hover { background: rgba(255,255,255,.08); }
+  #safeshare-note {
+    min-height: 0;
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    color: #c8c8c8;
+    line-height: 1.4;
+  }
+  #safeshare-note:empty { display: none; }
   #msg { min-height: 1.3em; margin: 0; text-align: center; font-size: 13px; color: #f0c0c0; }
   #msg:empty { display: none; }
   .tips { margin: 4px 0 0; text-align: center; color: #7d7d7d; font-size: 12px; line-height: 1.5; }
@@ -156,7 +183,9 @@
       <form id="paste-form" autocomplete="off" novalidate>
         <input id="paste-input" type="url" inputmode="url" placeholder="Paste a YouTube link" enterkeyhint="go" aria-label="YouTube link">
         <button type="submit" id="watch-btn">Watch</button>
+        <a id="safeshare-btn" href="https://safeshare.tv/" target="_blank" rel="noopener">Open SafeShare</a>
       </form>
+      <p id="safeshare-note" role="status"></p>
       <p id="msg" role="status"></p>
       <p class="tips">Works with watch, youtu.be, Shorts, embed, and live links, including ones with a start time.<br>Links you paste are visible to the site owner.</p>
     </div>
@@ -178,7 +207,7 @@
   (function () {
     /* BUILD changes every release so browsers can't reuse an old cached copy
        of the hosted page (the old Shorts feed) inside the zip's frame. */
-    var BUILD = "1.19.14";
+    var BUILD = "1.19.16";
     var LIVE_URL = "https://grok-games-hub.web.app/games/feed/?build=" + BUILD;
     var LIVE_ORIGIN = "https://grok-games-hub.web.app";
 
@@ -257,6 +286,8 @@
 
     var input = document.getElementById("paste-input");
     var msg = document.getElementById("msg");
+    var safeshareNote = document.getElementById("safeshare-note");
+    var SAFESHARE_URL = "https://safeshare.tv/";
     var soundBtn = document.getElementById("sound-btn");
     var player = null, ready = false, watching = false, current = null, failTimer = null;
     var ytReady = null;
@@ -387,6 +418,44 @@
       }
       try { input.blur(); } catch (e2) {}
       watch(parsed);
+    });
+
+    document.getElementById("safeshare-btn").addEventListener("click", function () {
+      /* Keep the native target=_blank navigation so a file:// zip frame
+         opens SafeShare in a new tab, not inside the frame. Never rewrite
+         the href to a legacy /x/ URL. */
+      if (safeshareNote) safeshareNote.textContent = "";
+      var raw = String(input.value || "").trim();
+      var parsed = parseYouTubeInput(raw);
+      if (!parsed) return;
+      var toCopy = raw;
+      if (/^[\w-]{11}$/.test(toCopy)) toCopy = "https://www.youtube.com/watch?v=" + toCopy;
+      function copied() {
+        if (safeshareNote) safeshareNote.textContent = "Link copied, paste it on SafeShare";
+      }
+      function fallbackCopy() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = toCopy;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;left:-9999px;top:0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, toCopy.length);
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) copied();
+        } catch (e) {}
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(toCopy).then(copied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      } catch (e) {
+        fallbackCopy();
+      }
     });
 
     soundBtn.addEventListener("click", function () {
