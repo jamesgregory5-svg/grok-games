@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../auth.js"></script>
+<script>GrokAuth.requireSession();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<title>Messages · Grok Games</title>
+<meta name="description" content="Text other Grok Games players.">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; background: #fff; color: #111;
+    font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 500; -webkit-font-smoothing: antialiased;
+  }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  button, input, textarea { font: inherit; color: inherit; }
+  .app { width: min(680px, 100%); margin: 0 auto; flex: 1; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid #f0f0f0; border-right: 1px solid #f0f0f0; }
+  .view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .hidden { display: none !important; }
+  .top {
+    display: flex; align-items: center; gap: 10px; min-height: 56px;
+    padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+    border-bottom: 1px solid #ececec; background: #fff;
+  }
+  .top h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.04em; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .iconbtn {
+    height: 36px; min-width: 36px; padding: 0 12px; border: 1px solid #e6e6e6; border-radius: 8px;
+    background: #fff; font-size: 13px; font-weight: 600; letter-spacing: -0.02em; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: #111;
+  }
+  .iconbtn:hover { background: #f7f7f7; }
+  .primary { background: #111; color: #fff; border-color: #111; }
+  .primary:hover { background: #111; filter: brightness(1.2); }
+  .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
+  .empty { padding: 40px 20px; text-align: center; color: #777; font-size: 14px; line-height: 1.5; }
+  .row {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0;
+    border-bottom: 1px solid #f2f2f2; background: #fff; text-align: left; cursor: pointer;
+  }
+  .row:hover { background: #fafafa; }
+  .av {
+    width: 40px; height: 40px; border-radius: 50%; background: #111; color: #fff; flex: none;
+    display: grid; place-items: center; font-size: 15px; font-weight: 600; text-transform: uppercase;
+  }
+  .rmain { flex: 1; min-width: 0; }
+  .rtop { display: flex; align-items: baseline; gap: 8px; }
+  .rname { flex: 1; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rtime { font-size: 12px; color: #888; flex: none; }
+  .rprev { font-size: 13px; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+  .row.unread .rprev { color: #111; font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #1a73e8; flex: none; }
+  .search { padding: 12px 14px; border-bottom: 1px solid #f2f2f2; }
+  .search input {
+    width: 100%; height: 40px; padding: 0 12px; border: 1px solid #e6e6e6; border-radius: 8px; outline: none; font-size: 16px;
+  }
+  .search input:focus { border-color: #111; }
+  .msgs { padding: 12px 12px 6px; display: flex; flex-direction: column; gap: 2px; }
+  .day { align-self: center; font-size: 11px; color: #888; margin: 12px 0 6px; font-weight: 600; letter-spacing: .02em; }
+  .b { max-width: 78%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.38; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .b.me { align-self: flex-end; background: #111; color: #fff; border-bottom-right-radius: 5px; }
+  .b.them { align-self: flex-start; background: #f1f1f1; color: #111; border-bottom-left-radius: 5px; }
+  .b.pending { opacity: .55; }
+  .meta { font-size: 11px; color: #999; margin: 1px 4px 8px; }
+  .meta.me { align-self: flex-end; }
+  .meta.them { align-self: flex-start; }
+  .older { align-self: center; margin: 6px 0 10px; }
+  .composer {
+    display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #ececec; background: #fff;
+  }
+  .composer textarea {
+    flex: 1; resize: none; min-height: 40px; max-height: 140px; padding: 9px 12px; border: 1px solid #e6e6e6;
+    border-radius: 20px; outline: none; font-size: 16px; line-height: 1.35;
+  }
+  .composer textarea:focus { border-color: #111; }
+  .composer .iconbtn { height: 40px; border-radius: 20px; padding: 0 16px; }
+  .hint { padding: 0 16px 6px; font-size: 12px; color: #b42318; min-height: 0; }
+  .count { font-size: 11px; color: #999; padding: 0 18px 4px; text-align: right; }
+  .notice { margin: 24px 16px; padding: 12px 14px; border-radius: 8px; background: #f4f4f4; font-size: 14px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Conversation list -->
+  <section class="view" id="v-list">
+    <div class="top">
+      <a class="iconbtn" href="../../index.html" aria-label="Back to Grok Games">&larr;</a>
+      <h1>Messages</h1>
+      <button class="iconbtn primary" id="new-btn" type="button">New message</button>
+    </div>
+    <div class="scroll" id="list"><div class="empty">Loading…</div></div>
+  </section>
+
+  <!-- New message: pick a user -->
+  <section class="view hidden" id="v-new">
+    <div class="top">
+      <button class="iconbtn" id="new-back" type="button" aria-label="Back">&larr;</button>
+      <h1>New message</h1>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="Search by name" autocomplete="off" spellcheck="false" maxlength="20"></div>
+    <div class="scroll" id="people"><div class="empty">Loading…</div></div>
+  </section>
+
+  <!-- Chat -->
+  <section class="view hidden" id="v-chat">
+    <div class="top">
+      <button class="iconbtn" id="chat-back" type="button" aria-label="Back">&larr;</button>
+      <div class="av" id="chat-av" style="width:32px;height:32px;font-size:13px"></div>
+      <h1 id="chat-name"></h1>
+    </div>
+    <div class="scroll" id="chat-scroll"><div class="msgs" id="msgs"></div></div>
+    <div class="hint" id="hint"></div>
+    <div class="count hidden" id="count"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <textarea id="text" rows="1" maxlength="1000" placeholder="Text message" enterkeyhint="send"></textarea>
+      <button class="iconbtn primary" id="send" type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="view hidden" id="v-off">
+    <div class="top">
+      <a class="iconbtn" href="../../index.html" aria-label="Back to Grok Games">&larr;</a>
+      <h1>Messages</h1>
+    </div>
+    <p class="notice" id="off-text">Messages works on the online site (grok-games-hub.web.app) after you sign in.</p>
+  </section>
+</div>
+<script>
+(function () {
+  "use strict";
+  var MAX_LEN = 1000;          // characters per message
+  var PAGE = 50;               // messages / conversations per load
+  var RATE_GAP_MS = 800;       // min time between sends
+  var RATE_WINDOW_MS = 60000;  // at most RATE_MAX sends per minute
+  var RATE_MAX = 20;
+  var TZ = "America/New_York";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var db = null, me = null, myName = "", unsubList = null, unsubChat = null;
+  var convs = [], cur = null, olderDocs = [], liveDocs = [], oldestSnap = null, hasOlder = false;
+  var pending = [], sendTimes = [];
+
+  function show(id) {
+    ["v-list", "v-new", "v-chat", "v-off"].forEach(function (v) { $(v).classList.toggle("hidden", v !== id); });
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function initial(n) { return String(n || "?").charAt(0) || "?"; }
+  function convId(a, b) { return a < b ? a + "_" + b : b + "_" + a; }
+  function otherUid(c) { return c.members[0] === me ? c.members[1] : c.members[0]; }
+  function nameOf(c, uid) { return (c.names && c.names[uid]) || "Player"; }
+
+  // ---- Time in US Eastern ----
+  var fTime = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+  var fDay = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" });
+  var fKey = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+  function dayKey(ms) { return fKey.format(new Date(ms)); }
+  function fmtTime(ms) { return fTime.format(new Date(ms)) + " ET"; }
+  function fmtListTime(ms) {
+    if (!ms) return "";
+    if (dayKey(ms) === dayKey(Date.now())) return fTime.format(new Date(ms));
+    return fDay.format(new Date(ms));
+  }
+  function fmtDay(ms) {
+    var k = dayKey(ms);
+    if (k === dayKey(Date.now())) return "Today";
+    if (k === dayKey(Date.now() - 864e5)) return "Yesterday";
+    return fDay.format(new Date(ms));
+  }
+
+  // Strip control characters; keep it plain text.
+  function clean(s) {
+    return String(s || "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/\n{4,}/g, "\n\n\n").trim();
+  }
+
+  // ---- Conversation list ----
+  function isUnread(c) {
+    return c.lastFrom && c.lastFrom !== me && (c.lastAt || 0) > ((c.readAt && c.readAt[me]) || 0);
+  }
+  function renderList() {
+    var host = $("list");
+    if (!convs.length) {
+      host.innerHTML = '<div class="empty">No messages yet.<br>Tap <b>New message</b> to text another player.</div>';
+      return;
+    }
+    host.innerHTML = convs.map(function (c) {
+      var o = otherUid(c), n = nameOf(c, o), un = isUnread(c);
+      var prev = (c.lastFrom === me ? "You: " : "") + (c.lastText || "");
+      return '<button class="row' + (un ? " unread" : "") + '" type="button" data-cid="' + esc(c.id) + '">' +
+        '<div class="av">' + esc(initial(n)) + '</div>' +
+        '<div class="rmain"><div class="rtop"><span class="rname">' + esc(n) + '</span><span class="rtime">' + esc(fmtListTime(c.lastAt)) + '</span></div>' +
+        '<div class="rprev">' + esc(prev) + '</div></div>' + (un ? '<span class="dot" aria-label="Unread"></span>' : '') +
+        '</button>';
+    }).join("");
+  }
+  function watchList(ordered) {
+    if (unsubList) unsubList();
+    var q = db.collection("conversations").where("members", "array-contains", me);
+    q = ordered ? q.orderBy("lastAt", "desc").limit(PAGE) : q.limit(PAGE);
+    unsubList = q.onSnapshot(function (snap) {
+      convs = snap.docs.map(function (d) { var c = d.data(); c.id = d.id; return c; })
+        .filter(function (c) { return c.lastAt; })
+        .sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); });
+      renderList();
+      if (cur) {
+        var c = convs.find(function (x) { return x.id === cur.id; });
+        if (c) { cur.data = c; if (isUnread(c)) markRead(); }
+      }
+    }, function (err) {
+      // Missing composite index: fall back to an unordered query sorted on the client.
+      if (ordered && err && err.code === "failed-precondition") return watchList(false);
+      $("list").innerHTML = '<div class="empty">Could not load messages. ' + esc(err && err.message || "") + '</div>';
+    });
+  }
+
+  // ---- New message ----
+  var searchTimer = null, peopleReq = 0;
+  function loadPeople(term) {
+    var t = String(term || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    var req = ++peopleReq;
+    var ref = db.collection("usernames");
+    var FP = firebase.firestore.FieldPath.documentId();
+    var q = t ? ref.orderBy(FP).startAt(t).endAt(t + "\uf8ff").limit(30) : ref.orderBy(FP).limit(PAGE);
+    q.get().then(function (snap) {
+      if (req !== peopleReq) return;
+      var rows = snap.docs.map(function (d) { return { name: d.id, uid: (d.data() || {}).uid }; })
+        .filter(function (p) { return p.uid && p.uid !== me; });
+      $("people").innerHTML = rows.length ? rows.map(function (p) {
+        return '<button class="row" type="button" data-uid="' + esc(p.uid) + '" data-name="' + esc(p.name) + '">' +
+          '<div class="av">' + esc(initial(p.name)) + '</div><div class="rmain"><div class="rname">' + esc(p.name) + '</div></div></button>';
+      }).join("") : '<div class="empty">' + (t ? "No players match “" + esc(t) + "”." : "No other players yet.") + '</div>';
+    }).catch(function (err) {
+      if (req !== peopleReq) return;
+      $("people").innerHTML = '<div class="empty">Could not load players. ' + esc(err && err.message || "") + '</div>';
+    });
+  }
+  function openNew() {
+    show("v-new");
+    $("q").value = "";
+    loadPeople("");
+    setTimeout(function () { try { $("q").focus(); } catch (e) {} }, 50);
+  }
+  function startWith(uid, name) {
+    var id = convId(me, uid);
+    var existing = convs.find(function (c) { return c.id === id; });
+    if (existing) return openChat(existing);
+    var ref = db.collection("conversations").doc(id);
+    ref.get().then(function (snap) {
+      if (snap.exists) { var c = snap.data(); c.id = id; return c; }
+      var names = {}; names[me] = myName; names[uid] = name;
+      var c = { members: id.split("_"), names: names, createdAt: Date.now() };
+      return ref.set(c).then(function () { c.id = id; return c; });
+    }).then(openChat).catch(function (err) {
+      alert("Could not start the chat. " + (err && err.message || ""));
+    });
+  }
+
+  // ---- Chat ----
+  function openChat(c) {
+    if (unsubChat) { unsubChat(); unsubChat = null; }
+    cur = { id: c.id, data: c };
+    olderDocs = []; liveDocs = []; pending = []; oldestSnap = null; hasOlder = false;
+    var n = nameOf(c, otherUid(c));
+    $("chat-name").textContent = n;
+    $("chat-av").textContent = initial(n);
+    $("msgs").innerHTML = "";
+    $("hint").textContent = "";
+    show("v-chat");
+    // Keep my display name current on the conversation.
+    if (myName && c.names && c.names[me] !== myName) {
+      var patch = {}; patch["names." + me] = myName;
+      db.collection("conversations").doc(c.id).update(patch).catch(function () {});
+    }
+    var first = true;
+    unsubChat = db.collection("conversations").doc(c.id).collection("messages")
+      .orderBy("at", "desc").limit(PAGE).onSnapshot(function (snap) {
+        liveDocs = snap.docs.map(function (d) { var m = d.data(); m.id = d.id; return m; });
+        if (first) {
+          oldestSnap = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+          hasOlder = snap.docs.length === PAGE;
+        }
+        var ids = {};
+        liveDocs.forEach(function (m) { ids[m.id] = 1; });
+        pending = pending.filter(function (p) { return !ids[p.id]; });
+        renderMsgs(first ? "bottom" : "auto");
+        first = false;
+        markRead();
+      }, function (err) {
+        $("msgs").innerHTML = '<div class="empty">Could not load this chat. ' + esc(err && err.message || "") + '</div>';
+      });
+    setTimeout(function () { if (matchMedia("(pointer:fine)").matches) $("text").focus(); }, 60);
+  }
+  function loadOlder() {
+    if (!cur || !oldestSnap) return;
+    var sc = $("chat-scroll"), before = sc.scrollHeight;
+    db.collection("conversations").doc(cur.id).collection("messages")
+      .orderBy("at", "desc").startAfter(oldestSnap).limit(PAGE).get().then(function (snap) {
+        snap.docs.forEach(function (d) { var m = d.data(); m.id = d.id; olderDocs.push(m); });
+        oldestSnap = snap.docs.length ? snap.docs[snap.docs.length - 1] : oldestSnap;
+        hasOlder = snap.docs.length === PAGE;
+        renderMsgs("keep");
+        sc.scrollTop = sc.scrollHeight - before;
+      });
+  }
+  function renderMsgs(mode) {
+    var sc = $("chat-scroll");
+    var nearBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 120;
+    var seen = {}, all = [];
+    liveDocs.concat(olderDocs).forEach(function (m) { if (!seen[m.id]) { seen[m.id] = 1; all.push(m); } });
+    all = all.concat(pending).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    var html = hasOlder ? '<button class="iconbtn older" type="button" id="older">Load older messages</button>' : "";
+    if (!all.length) html += '<div class="empty">Say hi to ' + esc($("chat-name").textContent) + '.</div>';
+    var lastDay = "";
+    all.forEach(function (m, i) {
+      var k = dayKey(m.at);
+      if (k !== lastDay) { html += '<div class="day">' + esc(fmtDay(m.at)) + '</div>'; lastDay = k; }
+      var mine = m.from === me, cls = mine ? "me" : "them";
+      html += '<div class="b ' + cls + (m.pending ? " pending" : "") + '">' + esc(m.text) + '</div>';
+      var next = all[i + 1];
+      if (!next || next.from !== m.from || next.at - m.at > 5 * 60000 || dayKey(next.at) !== k) {
+        html += '<div class="meta ' + cls + '">' + (m.pending ? "Sending…" : esc(fmtTime(m.at))) + '</div>';
+      }
+    });
+    $("msgs").innerHTML = html;
+    if (mode === "bottom" || (mode === "auto" && nearBottom)) sc.scrollTop = sc.scrollHeight;
+  }
+  function markRead() {
+    if (!cur || !cur.data || document.hidden) return;
+    var c = cur.data;
+    if (!isUnread(c)) return;
+    var patch = {}; patch["readAt." + me] = Date.now();
+    c.readAt = c.readAt || {}; c.readAt[me] = patch["readAt." + me];
+    db.collection("conversations").doc(cur.id).update(patch).catch(function () {});
+    renderList();
+  }
+  function rateOk() {
+    var now = Date.now();
+    sendTimes = sendTimes.filter(function (t) { return now - t < RATE_WINDOW_MS; });
+    if (sendTimes.length && now - sendTimes[sendTimes.length - 1] < RATE_GAP_MS) return "Slow down a little.";
+    if (sendTimes.length >= RATE_MAX) return "You're sending too fast. Wait a minute.";
+    sendTimes.push(now);
+    return "";
+  }
+  function send() {
+    if (!cur) return;
+    var text = clean($("text").value);
+    $("hint").textContent = "";
+    if (!text) return;
+    if (text.length > MAX_LEN) { $("hint").textContent = "Messages can be up to " + MAX_LEN + " characters."; return; }
+    if (GrokAuth.isBlocked && GrokAuth.isBlocked()) { $("hint").textContent = "This account is blocked."; return; }
+    var r = rateOk();
+    if (r) { $("hint").textContent = r; return; }
+    var cref = db.collection("conversations").doc(cur.id);
+    var mref = cref.collection("messages").doc();
+    var at = Date.now();
+    var msg = { from: me, text: text, at: at };
+    pending.push({ id: mref.id, from: me, text: text, at: at, pending: true });
+    $("text").value = ""; grow(); updateCount();
+    renderMsgs("bottom");
+    var batch = db.batch();
+    batch.set(mref, msg);
+    var upd = { lastText: text.slice(0, 120), lastAt: at, lastFrom: me };
+    upd["readAt." + me] = at;
+    batch.update(cref, upd);
+    batch.commit().catch(function (err) {
+      pending = pending.filter(function (p) { return p.id !== mref.id; });
+      renderMsgs("auto");
+      if ($("text").value === "") { $("text").value = text; grow(); updateCount(); }
+      $("hint").textContent = err && err.code === "permission-denied"
+        ? "Message not sent. Your account may be blocked."
+        : "Message not sent. Check your connection and try again.";
+    });
+  }
+  function grow() {
+    var t = $("text");
+    t.style.height = "auto";
+    t.style.height = Math.min(140, t.scrollHeight + 2) + "px";
+  }
+  function updateCount() {
+    var n = $("text").value.length, el = $("count");
+    el.classList.toggle("hidden", n < MAX_LEN - 150);
+    el.textContent = n + " / " + MAX_LEN;
+  }
+
+  // ---- Wire up ----
+  $("new-btn").addEventListener("click", openNew);
+  $("new-back").addEventListener("click", function () { show("v-list"); });
+  $("chat-back").addEventListener("click", function () {
+    if (unsubChat) { unsubChat(); unsubChat = null; }
+    cur = null;
+    show("v-list");
+    renderList();
+  });
+  $("list").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-cid]");
+    if (!b) return;
+    var c = convs.find(function (x) { return x.id === b.getAttribute("data-cid"); });
+    if (c) openChat(c);
+  });
+  $("people").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-uid]");
+    if (b) startWith(b.getAttribute("data-uid"), b.getAttribute("data-name"));
+  });
+  $("q").addEventListener("input", function () {
+    clearTimeout(searchTimer);
+    var v = $("q").value;
+    searchTimer = setTimeout(function () { loadPeople(v); }, 250);
+  });
+  $("msgs").addEventListener("click", function (ev) { if (ev.target.id === "older") loadOlder(); });
+  $("composer").addEventListener("submit", function (ev) { ev.preventDefault(); send(); });
+  $("text").addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); }
+  });
+  $("text").addEventListener("input", function () { grow(); updateCount(); });
+  document.addEventListener("visibilitychange", markRead);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    if (!$("v-chat").classList.contains("hidden")) $("chat-back").click();
+    else if (!$("v-new").classList.contains("hidden")) show("v-list");
+  });
+
+  GrokAuth.whenReady().then(function () {
+    if (!GrokAuth.usesOnlineAccounts() || !window.firebase || !GrokAuth.currentUid()) {
+      show("v-off");
+      return;
+    }
+    db = (GrokAuth.firestore && GrokAuth.firestore()) || firebase.firestore();
+    me = GrokAuth.currentUid();
+    myName = GrokAuth.currentUser() || "";
+    db.collection("users").doc(me).get().then(function (s) {
+      var d = s.exists ? s.data() : null;
+      if (d && d.username) myName = d.username;
+    }).catch(function () {}).then(function () {
+      if (!myName || myName === "player") myName = "Player";
+      window.__msgReady = true;
+    });
+    show("v-list");
+    watchList(true);
+  });
+})();
+</script>
+</body>
+</html>

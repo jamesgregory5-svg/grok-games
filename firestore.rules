@@ -281,5 +281,80 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+
+    // Messages: 1:1 conversations. The ID is the two UIDs sorted and joined
+    // with "_", so only those two accounts can ever open it.
+    match /conversations/{cid} {
+      function cidMembers() {
+        return cid.split("_");
+      }
+      function validCid() {
+        return cidMembers().size() == 2 && cidMembers()[0] < cidMembers()[1];
+      }
+      function inCid() {
+        return signedIn() && validCid() && request.auth.uid in cidMembers();
+      }
+      function notBlocked() {
+        return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get("blocked", false) != true;
+      }
+      function validNames(n) {
+        return n is map && n.keys().hasOnly(cidMembers())
+          && (!(cidMembers()[0] in n) || (n[cidMembers()[0]] is string && n[cidMembers()[0]].size() <= 20))
+          && (!(cidMembers()[1] in n) || (n[cidMembers()[1]] is string && n[cidMembers()[1]].size() <= 20));
+      }
+
+      allow get: if inCid();
+      allow list: if signedIn() && request.auth.uid in resource.data.members;
+
+      allow create: if inCid()
+        && notBlocked()
+        && request.resource.data.keys().hasOnly(["members", "names", "createdAt"])
+        && request.resource.data.members == cidMembers()
+        && validNames(request.resource.data.names)
+        && request.resource.data.createdAt is int
+        && exists(/databases/$(database)/documents/users/$(cidMembers()[0]))
+        && exists(/databases/$(database)/documents/users/$(cidMembers()[1]));
+
+      // Members may update the preview, their own read time, and their own name.
+      allow update: if inCid()
+        && notBlocked()
+        && request.resource.data.keys().hasOnly(["members", "names", "createdAt", "lastText", "lastAt", "lastFrom", "readAt"])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["names", "lastText", "lastAt", "lastFrom", "readAt"])
+        && request.resource.data.members == resource.data.members
+        && validNames(request.resource.data.names)
+        && (!("names" in request.resource.data.diff(resource.data).affectedKeys())
+            || request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid]))
+        && (!("readAt" in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.readAt is map
+                && request.resource.data.readAt.diff(resource.data.get("readAt", {})).affectedKeys().hasOnly([request.auth.uid])
+                && request.resource.data.readAt[request.auth.uid] is int))
+        && (!("lastAt" in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.lastFrom == request.auth.uid
+                && request.resource.data.lastAt is int
+                && request.resource.data.lastText is string
+                && request.resource.data.lastText.size() <= 120))
+        && (!("lastFrom" in request.resource.data.diff(resource.data).affectedKeys())
+            || request.resource.data.lastFrom == request.auth.uid)
+        && (!("lastText" in request.resource.data.diff(resource.data).affectedKeys())
+            || "lastAt" in request.resource.data.diff(resource.data).affectedKeys());
+
+      allow delete: if false;
+
+      match /messages/{mid} {
+        allow read: if inCid();
+        allow create: if inCid()
+          && notBlocked()
+          && exists(/databases/$(database)/documents/conversations/$(cid))
+          && request.resource.data.keys().hasOnly(["from", "text", "at"])
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.at is int
+          && request.resource.data.at > request.time.toMillis() - 300000
+          && request.resource.data.at < request.time.toMillis() + 300000;
+        allow update, delete: if false;
+      }
+    }
   }
 }

@@ -10,7 +10,8 @@
       ".github/**",
       ".netlify/**",
       "firebase-debug.log",
-      "archive/**"
+      "archive/**",
+      "firestore.indexes.json"
     ],
     "headers": [
       {
@@ -34,7 +35,8 @@
     ]
   },
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   },
   "emulators": {
     "auth": {
