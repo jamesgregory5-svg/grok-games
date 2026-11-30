@@ -1,6 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Owner account created for James. Admin is this UID only — never a username.
+    function adminUid() {
+      return "Mv5DlgpDkKdNcAo2ET19icf67ho1";
+    }
+
     function signedIn() {
       return request.auth != null;
     }
@@ -9,16 +14,8 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-    }
-
     function isAdmin() {
-      return signedIn() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid))
-          && userDoc().usernameLower == "james")
-      );
+      return signedIn() && request.auth.uid == adminUid();
     }
 
     function noPasswordFields(data) {
@@ -30,6 +27,7 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin();
+
       allow create: if isSelf(uid)
         && noPasswordFields(request.resource.data)
         && request.resource.data.keys().hasOnly([
@@ -38,18 +36,41 @@ service cloud.firestore {
         && request.resource.data.username is string
         && request.resource.data.usernameLower is string
         && request.resource.data.usernameLower == request.resource.data.usernameLower.lower()
-        && request.resource.data.deviceId is string;
+        && request.resource.data.deviceId is string
+        && !("blocked" in request.resource.data)
+        && (request.resource.data.usernameLower != "james" || request.auth.uid == adminUid());
+
       allow update: if isSelf(uid)
+        && !isAdmin()
         && noPasswordFields(request.resource.data)
         && request.resource.data.username == resource.data.username
         && request.resource.data.usernameLower == resource.data.usernameLower
         && request.resource.data.createdAt == resource.data.createdAt
+        && !("blocked" in request.resource.data.diff(resource.data).affectedKeys())
         && (!("deviceId" in request.resource.data.diff(resource.data).changedKeys())
             || resource.data.deviceId == ""
             || request.resource.data.deviceId == resource.data.deviceId)
         && request.resource.data.keys().hasOnly([
-          "username", "usernameLower", "createdAt", "lastSeen", "lastPath", "deviceId"
+          "username", "usernameLower", "createdAt", "lastSeen", "lastPath", "deviceId", "blocked"
         ]);
+
+      // Admin may only change the blocked flag. Non-admins cannot set blocked.
+      allow update: if isAdmin()
+        && noPasswordFields(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["blocked"])
+        && request.resource.data.blocked is bool;
+
+      // The owner account can update its own lastSeen / lastPath (no device lock).
+      allow update: if isAdmin() && isSelf(uid)
+        && noPasswordFields(request.resource.data)
+        && request.resource.data.username == resource.data.username
+        && request.resource.data.usernameLower == resource.data.usernameLower
+        && request.resource.data.createdAt == resource.data.createdAt
+        && !("blocked" in request.resource.data.diff(resource.data).affectedKeys())
+        && request.resource.data.keys().hasOnly([
+          "username", "usernameLower", "createdAt", "lastSeen", "lastPath", "deviceId", "blocked"
+        ]);
+
       allow delete: if false;
 
       match /activity/{item} {
@@ -70,7 +91,8 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(["uid"])
         && request.resource.data.uid == request.auth.uid
-        && name == name.lower();
+        && name == name.lower()
+        && (name != "james" || request.auth.uid == adminUid());
       allow update, delete: if false;
     }
 

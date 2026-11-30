@@ -45,6 +45,7 @@
   var LOCK_MESSAGE = "This device is already linked to another account.";
   var ACCOUNT_LOCK_MESSAGE = "That account is already in use on another device.";
   var EMAIL_DOMAIN = "users.grok-games-hub.web.app";
+  var ADMIN_UID = "Mv5DlgpDkKdNcAo2ET19icf67ho1";
   var FB_VERSION = "11.6.0";
   var ACTIVITY_NOTICE =
     "Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner.";
@@ -219,7 +220,7 @@
   function mapAuthError(err) {
     var code = (err && err.code) || "";
     var msg = (err && err.message) || "Something went wrong.";
-    if (code === "DEVICE_LOCKED" || code === "ACCOUNT_LOCKED" || code === "VALIDATION" || code === "BAD_PASSWORD" || code === "TAKEN") {
+    if (code === "DEVICE_LOCKED" || code === "ACCOUNT_LOCKED" || code === "VALIDATION" || code === "BAD_PASSWORD" || code === "TAKEN" || code === "BLOCKED") {
       return err;
     }
     if (code === "auth/wrong-password" || code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
@@ -247,6 +248,9 @@
     var linked = getLinkedUsername();
     return validateUsername(username).then(function (u) {
       uname = u;
+      if (usernameLower(uname) === "james") {
+        return Promise.reject(fail("TAKEN", "That username is reserved."));
+      }
       if (linked && usernameLower(linked) !== usernameLower(uname)) {
         return Promise.reject(fail("DEVICE_LOCKED", LOCK_MESSAGE));
       }
@@ -302,10 +306,14 @@
       return fbAuth.signInWithEmailAndPassword(accountEmail(uname), password);
     }).then(function (cred) {
       fbUser = cred.user;
+      var isAdm = fbUser.uid === ADMIN_UID;
       var ref = fbDb.collection("users").doc(fbUser.uid);
       return fbDb.runTransaction(function (tx) {
         return tx.get(ref).then(function (snap) {
           if (!snap.exists) {
+            if (usernameLower(uname) === "james" && !isAdm) {
+              throw fail("TAKEN", "That username is reserved.");
+            }
             var now = Date.now();
             var data = {
               username: uname,
@@ -313,17 +321,20 @@
               createdAt: now,
               lastSeen: now,
               lastPath: currentPath(),
-              deviceId: device
+              deviceId: isAdm ? "" : device
             };
             tx.set(ref, data);
             return data;
           }
           var data = snap.data() || {};
-          if (data.deviceId && data.deviceId !== device) {
+          if (data.blocked) {
+            throw fail("BLOCKED", "This account has been blocked by the site owner.");
+          }
+          if (!isAdm && data.deviceId && data.deviceId !== device) {
             throw fail("ACCOUNT_LOCKED", ACCOUNT_LOCK_MESSAGE);
           }
           var patch = { lastSeen: Date.now(), lastPath: currentPath() };
-          if (!data.deviceId) patch.deviceId = device;
+          if (!isAdm && !data.deviceId) patch.deviceId = device;
           tx.update(ref, patch);
           data.lastSeen = patch.lastSeen;
           data.lastPath = patch.lastPath;
@@ -333,18 +344,63 @@
       });
     }).then(function (data) {
       var finalName = data.username || uname;
-      setLinkedUsername(finalName);
+      if (!isAdminUser()) setLinkedUsername(finalName);
+      startBlockedWatch();
       return { username: finalName, uid: fbUser.uid, at: Date.now() };
     }).catch(function (err) {
-      if (fbAuth && fbAuth.currentUser && (err.code === "ACCOUNT_LOCKED" || err.code === "DEVICE_LOCKED")) {
+      if (fbAuth && fbAuth.currentUser && (err.code === "ACCOUNT_LOCKED" || err.code === "DEVICE_LOCKED" || err.code === "BLOCKED")) {
         return fbAuth.signOut().then(function () {
           fbUser = null;
+          if (err.code === "BLOCKED") accountBlocked = true;
           return Promise.reject(err);
         });
       }
       return Promise.reject(mapAuthError(err));
     });
   };
+
+  var accountBlocked = false;
+  var blockedUnsub = null;
+
+  function isAdminUser() {
+    return !!(fbUser && fbUser.uid === ADMIN_UID);
+  }
+
+  function stopBlockedWatch() {
+    if (blockedUnsub) {
+      try { blockedUnsub(); } catch (e) {}
+      blockedUnsub = null;
+    }
+  }
+
+  function applyBlocked() {
+    accountBlocked = true;
+    stopBlockedWatch();
+    clearUnlock();
+    fbUser = null;
+    var go = function () {
+      if (typeof GrokAuth.onBlocked === "function") {
+        try { GrokAuth.onBlocked(); } catch (e) {}
+      } else if (onlineMode()) {
+        var url = launcherUrl() + (launcherUrl().indexOf("?") >= 0 ? "&" : "?") + "blocked=1";
+        try { location.replace(url); } catch (e) { location.href = url; }
+      }
+    };
+    if (fbAuth) {
+      fbAuth.signOut().catch(function () {}).then(go);
+    } else {
+      go();
+    }
+  }
+
+  function startBlockedWatch() {
+    stopBlockedWatch();
+    if (!fbUser || !fbDb) return;
+    blockedUnsub = fbDb.collection("users").doc(fbUser.uid).onSnapshot(function (snap) {
+      var data = snap.exists ? (snap.data() || {}) : {};
+      if (data.blocked) applyBlocked();
+    }, function () {});
+  }
 
   function getSession() {
     try {
@@ -452,8 +508,14 @@
     hasAccount: function () { return true; },
 
     isSignedIn: function () {
-      return isUnlocked();
+      return isUnlocked() && !accountBlocked;
     },
+
+    isBlocked: function () {
+      return !!accountBlocked;
+    },
+
+    onBlocked: null,
 
     currentUser: function () {
       var u = getUnlock();
@@ -488,6 +550,8 @@
     },
 
     signOut: function () {
+      stopBlockedWatch();
+      accountBlocked = false;
       clearUnlock();
       if (fbAuth) {
         return fbAuth.signOut().then(function () { fbUser = null; });
@@ -512,8 +576,14 @@
         return false;
       }
       if (fbReady) {
+        if (accountBlocked) {
+          var blockedUrl = launcherUrl() + (launcherUrl().indexOf("?") >= 0 ? "&" : "?") + "blocked=1";
+          try { location.replace(blockedUrl); } catch (e) { location.href = blockedUrl; }
+          return false;
+        }
         if (this.isSignedIn()) {
           touchLastSeen();
+          startBlockedWatch();
           return true;
         }
         try { location.replace(launcherUrl()); } catch (e) { location.href = launcherUrl(); }
@@ -523,8 +593,13 @@
       var self = this;
       readyPromise.then(function () {
         try { document.documentElement.style.visibility = ""; } catch (e) {}
-        if (self.isSignedIn()) touchLastSeen();
-        else {
+        if (accountBlocked) {
+          var blockedUrl = launcherUrl() + (launcherUrl().indexOf("?") >= 0 ? "&" : "?") + "blocked=1";
+          try { location.replace(blockedUrl); } catch (e) { location.href = blockedUrl; }
+        } else if (self.isSignedIn()) {
+          touchLastSeen();
+          startBlockedWatch();
+        } else {
           try { location.replace(launcherUrl()); } catch (e) { location.href = launcherUrl(); }
         }
       });
@@ -570,6 +645,7 @@
               var name = getLinkedUsername() || "player";
               persistUnlock({ username: name, uid: fbUser.uid, at: Date.now() });
             }
+            startBlockedWatch();
           } else if (getUnlock() && getUnlock().ok) {
             // Stale local unlock from the old shared-password gate, or a dropped session.
             clearUnlock();

@@ -274,7 +274,13 @@
       letter-spacing: -0.02em;
       color: #333;
     }
-    .userbar.hidden, .launcher-notice.hidden { display: none !important; }
+    .userbar.hidden, .launcher-notice.hidden, .blocked-panel.hidden { display: none !important; }
+    .blocked-panel {
+      width: min(420px, 100%);
+      padding: 8px 0 24px;
+    }
+    .blocked-panel h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.04em; }
+    .blocked-panel .lead { margin: 0; font-size: 14px; line-height: 1.45; color: #444; }
     .hidden { display: none !important; }
     @media (max-height: 640px) {
       .auth h2 { font-size: 18px; }
@@ -315,6 +321,10 @@
       <p class="auth-switch hidden" id="auth-switch"></p>
     </section>
     <p class="launcher-notice hidden" id="launcher-notice"></p>
+    <section class="blocked-panel hidden" id="blocked-panel">
+      <h2>Account blocked</h2>
+      <p class="lead">This account has been blocked by the site owner.</p>
+    </section>
     <main class="grid hidden" id="games"></main>
   </div>
   <footer>Fan-made game hub by James</footer>
@@ -419,6 +429,7 @@
     const errorEl = document.getElementById("auth-error");
     const submitBtn = document.getElementById("auth-submit");
     const switchEl = document.getElementById("auth-switch");
+    const blockedPanel = document.getElementById("blocked-panel");
 
     let cardsBuilt = false;
     let authMode = "unlock";
@@ -479,7 +490,22 @@
       }
     }
 
+    function hideAll() {
+      panel.classList.add("hidden");
+      host.classList.add("hidden");
+      blockedPanel.classList.add("hidden");
+      launcherNotice.classList.add("hidden");
+      userbar.classList.add("hidden");
+    }
+
+    function showBlocked() {
+      hideAll();
+      userbar.innerHTML = "";
+      blockedPanel.classList.remove("hidden");
+    }
+
     function showLauncher() {
+      blockedPanel.classList.add("hidden");
       panel.classList.add("hidden");
       host.classList.remove("hidden");
       buildCards();
@@ -496,6 +522,7 @@
     }
 
     function showAuth() {
+      blockedPanel.classList.add("hidden");
       host.classList.add("hidden");
       userbar.classList.add("hidden");
       userbar.innerHTML = "";
@@ -511,6 +538,14 @@
 
     function render() {
       setNotice();
+      var params = new URLSearchParams(location.search || "");
+      if ((GrokAuth.isBlocked && GrokAuth.isBlocked()) || params.get("blocked") === "1") {
+        showBlocked();
+        if (params.get("blocked") === "1") {
+          try { history.replaceState({}, "", location.pathname); } catch (e) {}
+        }
+        return;
+      }
       if (GrokAuth.isSignedIn()) showLauncher();
       else showAuth();
     }
@@ -522,6 +557,7 @@
       var done = function () { submitBtn.disabled = false; };
       var fail = function (err) {
         done();
+        if (err && err.code === "BLOCKED") { render(); return; }
         errorEl.textContent = (err && err.message) ? err.message : "Something went wrong.";
       };
       if (!GrokAuth.usesOnlineAccounts() || authMode === "unlock") {
@@ -547,6 +583,7 @@
       }
     });
 
+    GrokAuth.onBlocked = render;
     GrokAuth.whenReady().then(render);
   </script>
 </body>
