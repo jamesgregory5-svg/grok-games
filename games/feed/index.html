@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <title>Link Player · Grok Games</title>
-<meta name="description" content="Paste any YouTube link and watch it on Grok Games.">
+<meta name="description" content="Open SafeShare from Grok Games.">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -20,7 +20,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body { min-height: 100dvh; }
-  button, input { font: inherit; }
+  a { font: inherit; }
   .pill {
     color: #fff;
     text-decoration: none;
@@ -39,7 +39,6 @@
   .pill:hover { background: rgba(40,40,40,.85); }
   .pill svg { width: 14px; height: 14px; display: block; }
 
-  /* Paste screen */
   #entry {
     min-height: 100dvh;
     background:
@@ -47,12 +46,12 @@
       #0a0a0a;
     padding: calc(18px + env(safe-area-inset-top, 0px)) 22px calc(28px + env(safe-area-inset-bottom, 0px));
   }
-  body.is-watching #entry { display: none; }
   .entry-inner {
     width: min(520px, 100%);
     margin: 10vh auto 0;
     display: grid;
     gap: 16px;
+    justify-items: stretch;
   }
   .brand {
     display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -67,21 +66,12 @@
     line-height: .95;
     font-weight: 600;
   }
-  .lede { margin: 0; text-align: center; color: #bdbdbd; font-size: 15px; line-height: 1.45; }
-  #paste-form { display: grid; gap: 10px; }
-  #paste-input {
+  #safeshare-btn {
     width: 100%;
-    background: #161616;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,.14);
-    border-radius: 14px;
-    padding: 15px 16px;
-    font-size: 16px; /* 16px stops iOS from zooming in on focus */
-    outline: none;
-  }
-  #paste-input:focus { border-color: rgba(255,255,255,.4); }
-  #watch-btn {
-    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
     border: 0;
     border-radius: 16px;
     background: #fff;
@@ -90,81 +80,10 @@
     font-weight: 650;
     letter-spacing: -0.05em;
     padding: 15px 20px;
-    cursor: pointer;
-  }
-  #watch-btn:hover { background: #ececec; }
-  #safeshare-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    border-radius: 16px;
-    background: transparent;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,.14);
-    font-size: 16px;
-    font-weight: 650;
-    letter-spacing: -0.04em;
-    padding: 13px 20px;
     text-decoration: none;
     cursor: pointer;
   }
-  #safeshare-btn:hover { background: rgba(255,255,255,.08); }
-  #safeshare-note {
-    min-height: 0;
-    margin: 0;
-    text-align: center;
-    font-size: 13px;
-    color: #c8c8c8;
-    line-height: 1.4;
-  }
-  #safeshare-note:empty { display: none; }
-  #msg { min-height: 1.3em; margin: 0; text-align: center; font-size: 13px; color: #f0c0c0; }
-  #msg:empty { display: none; }
-  .tips { margin: 4px 0 0; text-align: center; color: #7d7d7d; font-size: 12px; line-height: 1.5; }
-
-  /* Player screen */
-  #watch {
-    display: none;
-    position: fixed;
-    inset: 0;
-    height: 100dvh;
-    background: #000;
-    flex-direction: column;
-  }
-  body.is-watching #watch { display: flex; }
-  #watch-bar {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
-  }
-  #watch-bar .spacer { flex: 1; }
-  #sound-btn { display: none; background: #fff; color: #111; border-color: #fff; }
-  #sound-btn.show { display: inline-flex; }
-  #stage {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    place-items: center;
-    padding: 0 0 env(safe-area-inset-bottom, 0px);
-  }
-  #frame-box {
-    position: relative;
-    background: #000;
-    /* landscape video: 16:9, as large as fits */
-    width: min(100vw, calc((100dvh - 64px) * 16 / 9));
-    aspect-ratio: 16 / 9;
-  }
-  body.is-short #frame-box {
-    width: min(100vw, calc((100dvh - 64px) * 9 / 16));
-    aspect-ratio: 9 / 16;
-  }
-  #frame-box iframe, #frame-box > div {
-    position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
-  }
+  #safeshare-btn:hover { background: #ececec; }
 </style>
 </head>
 <body>
@@ -179,81 +98,12 @@
         GROK GAMES
       </div>
       <h1>Link Player</h1>
-      <p class="lede">Paste a YouTube link and it plays right here.</p>
-      <form id="paste-form" autocomplete="off" novalidate>
-        <input id="paste-input" type="url" inputmode="url" placeholder="Paste a YouTube link" enterkeyhint="go" aria-label="YouTube link">
-        <button type="submit" id="watch-btn">Watch</button>
-        <a id="safeshare-btn" href="https://safeshare.tv/" target="_blank" rel="noopener">Open SafeShare</a>
-      </form>
-      <p id="safeshare-note" role="status"></p>
-      <p id="msg" role="status"></p>
-      <p class="tips">Works with watch, youtu.be, Shorts, embed, and live links, including ones with a start time.<br>Links you paste are visible to the site owner.</p>
+      <a id="safeshare-btn" href="https://safeshare.tv/" target="_blank" rel="noopener">Open SafeShare</a>
     </div>
-  </div>
-
-  <div id="watch">
-    <div id="watch-bar">
-      <button type="button" id="watch-back" class="pill">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-        New link
-      </button>
-      <span class="spacer"></span>
-      <button type="button" id="sound-btn" class="pill">Tap for sound</button>
-    </div>
-    <div id="stage"><div id="frame-box"><div id="player"></div></div></div>
   </div>
 
   <script>
   (function () {
-    /* BUILD changes every release so browsers can't reuse an old cached copy
-       of the hosted page (the old Shorts feed) inside the zip's frame. */
-    var BUILD = "1.19.16";
-    var LIVE_URL = "https://grok-games-hub.web.app/games/feed/?build=" + BUILD;
-    var LIVE_ORIGIN = "https://grok-games-hub.web.app";
-
-    function parseYouTubeTime(t) {
-      t = String(t || "").trim();
-      if (!t) return 0;
-      if (/^\d+s?$/.test(t)) return parseInt(t, 10);
-      var h = t.match(/(\d+)h/i), m = t.match(/(\d+)m/i), s = t.match(/(\d+)s/i);
-      return (h ? +h[1] * 3600 : 0) + (m ? +m[1] * 60 : 0) + (s ? +s[1] : 0);
-    }
-
-    function parseYouTubeInput(raw) {
-      var s = String(raw || "").trim();
-      if (!s) return null;
-      if (/^[\w-]{11}$/.test(s)) return { id: s, start: 0, isShort: false };
-      try {
-        if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/\//, "");
-        var url = new URL(s);
-        var host = url.hostname.replace(/^www\./i, "").toLowerCase();
-        if (host.indexOf("youtube.com") === -1 && host !== "youtu.be" && host.indexOf("youtube-nocookie.com") === -1) return null;
-        var path = url.pathname || "";
-        var isShort = /\/shorts\//i.test(path);
-        var id = "";
-        if (host === "youtu.be") {
-          id = path.split("/").filter(Boolean)[0] || "";
-        } else {
-          id = url.searchParams.get("v") || url.searchParams.get("video_id") || "";
-          if (!id) {
-            var m = path.match(/\/(?:shorts|embed|live|v|e|watch)\/([\w-]{11})/);
-            if (m) id = m[1];
-          }
-        }
-        id = String(id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 11);
-        if (!/^[\w-]{11}$/.test(id)) return null;
-        var t = url.searchParams.get("t") || url.searchParams.get("start") || url.searchParams.get("time_continue");
-        if (!t && url.hash) {
-          var hm = url.hash.match(/(?:t|start)=([0-9hms]+)/i);
-          if (hm) t = hm[1];
-        }
-        return { id: id, start: parseYouTubeTime(t), isShort: isShort };
-      } catch (e) {
-        return null;
-      }
-    }
-    window.__feedParseYouTubeInput = parseYouTubeInput;
-
     function exitToLauncher() {
       if (window.parent && window.parent !== window) {
         try { window.parent.postMessage({ type: "gg-feed-exit" }, "*"); } catch (e) {}
@@ -262,239 +112,15 @@
       location.href = "../../index.html";
     }
 
-    /* YouTube will not play from file:// (Error 153), so the zip copy frames
-       the hosted Link Player, which YouTube accepts. Internet required. */
-    if (location.protocol === "file:") {
-      document.body.innerHTML = "";
-      var frame = document.createElement("iframe");
-      frame.id = "live-feed";
-      frame.title = "Link Player";
-      frame.src = LIVE_URL;
-      frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-read; clipboard-write";
-      frame.setAttribute("allowfullscreen", "");
-      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-      frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;background:#000;";
-      document.body.appendChild(frame);
-      window.addEventListener("message", function (ev) {
-        var d = ev.data;
-        if (!d || d.type !== "gg-feed-exit") return;
-        if (ev.origin && ev.origin !== LIVE_ORIGIN) return;
-        location.href = new URL("../../index.html", location.href).href;
-      });
-      return;
-    }
-
-    var input = document.getElementById("paste-input");
-    var msg = document.getElementById("msg");
-    var safeshareNote = document.getElementById("safeshare-note");
-    var SAFESHARE_URL = "https://safeshare.tv/";
-    var soundBtn = document.getElementById("sound-btn");
-    var player = null, ready = false, watching = false, current = null, failTimer = null;
-    var ytReady = null;
-
-    function loadYT() {
-      if (ytReady) return ytReady;
-      ytReady = new Promise(function (resolve) {
-        if (window.YT && YT.Player) return resolve();
-        var prev = window.onYouTubeIframeAPIReady;
-        window.onYouTubeIframeAPIReady = function () { if (prev) try { prev(); } catch (e) {} resolve(); };
-        var s = document.createElement("script");
-        s.src = "https://www.youtube.com/iframe_api";
-        s.onerror = function () { resolve(); };
-        document.head.appendChild(s);
-      });
-      return ytReady;
-    }
-
-    function updateSoundBtn() {
-      var muted = false;
-      try { muted = !!(player && ready && player.isMuted()); } catch (e) {}
-      soundBtn.classList.toggle("show", watching && muted);
-    }
-
-    /* Try sound first (the Watch tap is the gesture). If the browser blocks
-       it — iPhone Safari usually does inside an embed — play muted and show
-       "Tap for sound" (YouTube's own unmute button works too). */
-    function startPlayback() {
-      if (!player || !ready || !current) return;
-      clearTimeout(failTimer);
-      try {
-        player.unMute();
-        player.setVolume(100);
-        player.loadVideoById({ videoId: current.id, startSeconds: current.start || 0 });
-        player.playVideo();
-      } catch (e) {}
-      setTimeout(function () {
-        if (!watching) return;
-        try {
-          var st0 = player.getPlayerState();
-          if (st0 === -1 || st0 === 5 || st0 === 2) { player.mute(); player.playVideo(); }
-        } catch (e) {}
-        updateSoundBtn();
-      }, 1800);
-      failTimer = setTimeout(function () {
-        if (!watching) return;
-        var st = -1;
-        try { st = player.getPlayerState(); } catch (e) {}
-        if (st === -1 || st === 5) { try { player.mute(); player.playVideo(); } catch (e) {} }
-        updateSoundBtn();
-      }, 3000);
-    }
-
-    function makePlayer() {
-      return loadYT().then(function () {
-        if (player || !(window.YT && YT.Player)) return;
-        var opts = {
-          host: "https://www.youtube.com",
-          width: "100%",
-          height: "100%",
-          playerVars: {
-            autoplay: current ? 1 : 0,
-            playsinline: 1,
-            controls: 1,
-            rel: 0,
-            modestbranding: 1,
-            iv_load_policy: 3,
-            enablejsapi: 1,
-            start: current ? current.start || 0 : 0,
-            origin: location.origin
-          },
-          events: {
-            onReady: function () { ready = true; if (watching) startPlayback(); },
-            onStateChange: function (ev) {
-              if (ev.data === 1) clearTimeout(failTimer);
-              updateSoundBtn();
-            },
-            onError: function () {
-              if (!watching) return;
-              /* YouTube sometimes throws a one-off error on the first load; retry once. */
-              if (current && !current.retried) {
-                current.retried = true;
-                setTimeout(function () { if (watching) startPlayback(); }, 600);
-                return;
-              }
-              leave(false);
-              msg.textContent = "This video can’t be played here. It may be private, unavailable, or the owner may have turned off embedding.";
-            }
-          }
-        };
-        if (current) opts.videoId = current.id;
-        player = new YT.Player("player", opts);
-      });
-    }
-
-    function watch(parsed, fromPop) {
-      current = parsed;
-      watching = true;
-      msg.textContent = "";
-      document.body.classList.toggle("is-short", !!parsed.isShort);
-      document.body.classList.add("is-watching");
-      if (!fromPop) { try { history.pushState({ lp: 1 }, "", "#watch"); } catch (e) {} }
-      if (player && ready) startPlayback();
-      else makePlayer();
-    }
-
-    function leave(fromPop) {
-      if (!watching) return;
-      watching = false;
-      clearTimeout(failTimer);
-      try { if (player && ready) player.stopVideo(); } catch (e) {}
-      document.body.classList.remove("is-watching", "is-short");
-      soundBtn.classList.remove("show");
-      if (!fromPop && location.hash === "#watch") { try { history.back(); } catch (e) {} }
-      setTimeout(function () { try { input.focus({ preventScroll: true }); input.select(); } catch (e) {} }, 50);
-    }
-
-    document.getElementById("paste-form").addEventListener("submit", function (e) {
+    document.getElementById("entry-back").addEventListener("click", function (e) {
       e.preventDefault();
-      var raw = String(input.value || "").trim();
-      var parsed = parseYouTubeInput(raw);
-      if (raw && window.GrokAuth && GrokAuth.logActivity) {
-        try { GrokAuth.logActivity({ type: "paste", url: raw, at: Date.now() }); } catch (e3) {}
-      }
-      if (!parsed) {
-        msg.textContent = "That doesn’t look like a YouTube link. Paste a watch, youtu.be, Shorts, embed, or live link.";
-        return;
-      }
-      try { input.blur(); } catch (e2) {}
-      watch(parsed);
+      exitToLauncher();
     });
-
-    document.getElementById("safeshare-btn").addEventListener("click", function () {
-      /* Keep the native target=_blank navigation so a file:// zip frame
-         opens SafeShare in a new tab, not inside the frame. Never rewrite
-         the href to a legacy /x/ URL. */
-      if (safeshareNote) safeshareNote.textContent = "";
-      var raw = String(input.value || "").trim();
-      var parsed = parseYouTubeInput(raw);
-      if (!parsed) return;
-      var toCopy = raw;
-      if (/^[\w-]{11}$/.test(toCopy)) toCopy = "https://www.youtube.com/watch?v=" + toCopy;
-      function copied() {
-        if (safeshareNote) safeshareNote.textContent = "Link copied, paste it on SafeShare";
-      }
-      function fallbackCopy() {
-        try {
-          var ta = document.createElement("textarea");
-          ta.value = toCopy;
-          ta.setAttribute("readonly", "");
-          ta.style.cssText = "position:fixed;left:-9999px;top:0";
-          document.body.appendChild(ta);
-          ta.select();
-          ta.setSelectionRange(0, toCopy.length);
-          var ok = document.execCommand("copy");
-          document.body.removeChild(ta);
-          if (ok) copied();
-        } catch (e) {}
-      }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(toCopy).then(copied).catch(fallbackCopy);
-        } else {
-          fallbackCopy();
-        }
-      } catch (e) {
-        fallbackCopy();
-      }
-    });
-
-    soundBtn.addEventListener("click", function () {
-      try { player.unMute(); player.setVolume(100); player.playVideo(); } catch (e) {}
-      setTimeout(updateSoundBtn, 400);
-    });
-
-    document.getElementById("watch-back").addEventListener("click", function () { leave(false); });
-    document.getElementById("entry-back").addEventListener("click", function (e) { e.preventDefault(); exitToLauncher(); });
-    window.addEventListener("popstate", function () { if (watching) leave(true); });
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       e.preventDefault();
-      if (watching) leave(false); else exitToLauncher();
+      exitToLauncher();
     });
-
-    try { history.replaceState({}, "", location.pathname + location.search); } catch (e) {}
-    makePlayer(); /* ready before the first Watch tap, so that tap can start sound */
-
-    /* ?v=<link or id> opens straight into the player (sound may start muted). */
-    var q = new URLSearchParams(location.search).get("v");
-    if (q) {
-      var p = parseYouTubeInput(q);
-      if (p) { input.value = q; watch(p, true); }
-    }
-
-    window.__feedTest = function () {
-      var info = { watching: watching, ready: ready, id: current && current.id, isShort: !!(current && current.isShort), soundBtn: soundBtn.classList.contains("show") };
-      if (player && ready) {
-        try {
-          info.state = player.getPlayerState();
-          info.muted = player.isMuted();
-          info.time = player.getCurrentTime();
-          var d = player.getVideoData && player.getVideoData();
-          if (d) info.playingId = d.video_id;
-        } catch (e) { info.error = String(e); }
-      }
-      return info;
-    };
   })();
   </script>
 </body>
