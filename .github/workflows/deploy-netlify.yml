@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Leave the archive out of the deploy
+        run: rm -rf archive
       - name: Deploy production to Netlify
         run: npx -y netlify-cli@latest deploy --prod --dir . --site "$NETLIFY_SITE_ID" --message "github ${GITHUB_SHA}"
         env:

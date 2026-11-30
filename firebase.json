@@ -9,7 +9,8 @@
       ".git/**",
       ".github/**",
       ".netlify/**",
-      "firebase-debug.log"
+      "firebase-debug.log",
+      "archive/**"
     ]
   },
   "firestore": {

@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../../auth.js"></script>
+<script>GrokAuth.requireSession();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Feed · Grok Games</title>
+<meta name="description" content="A vertical YouTube Shorts feed on Grok Games — sports, golf, baseball, and more, that adapts to what you watch.">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #0a0a0a;
+    color: #fff;
+    font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  body { min-height: 100dvh; overflow: hidden; }
+  #yt-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: #000;
+    opacity: 0;
+    visibility: hidden;
+  }
+  body.is-watching #yt-stage { opacity: 1; visibility: visible; }
+  @media (min-width: 720px) {
+    body.is-watching:not(.fit-landscape) #yt-stage {
+      width: min(420px, 100%);
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+    }
+  }
+  #entry {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow: auto;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(196, 18, 18, .22), transparent 55%),
+      #0a0a0a;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 22px calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  body.is-entry #entry { display: block; }
+  body.is-watching #entry { display: none; }
+  body.is-watching #site-banner { display: none !important; }
+  .entry-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .back-link, #entry-back {
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(20,20,20,.72);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 999px;
+    padding: 7px 12px 7px 10px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .back-link:hover, #entry-back:hover { background: rgba(40,40,40,.85); }
+  .back-link svg, #entry-back svg { width: 14px; height: 14px; display: block; }
+  .entry-inner {
+    width: min(520px, 100%);
+    margin: 8vh auto 0;
+    display: grid;
+    justify-items: stretch;
+    gap: 16px;
+  }
+  .entry-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    opacity: .9;
+  }
+  .entry-brand svg { width: 18px; height: 18px; }
+  .entry-brand, .entry-inner h1, .entry-inner .lede { pointer-events: none; }
+  #enter-btn { position: relative; z-index: 2; }
+  .entry-inner h1 {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(40px, 8vw, 64px);
+    letter-spacing: -0.07em;
+    line-height: .95;
+    font-weight: 600;
+  }
+  .entry-inner .lede {
+    margin: 0;
+    text-align: center;
+    color: #bdbdbd;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .field-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .field-row input {
+    flex: 1;
+    min-width: 0;
+    background: #161616;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+  }
+  .field-row input:focus { border-color: rgba(255,255,255,.4); }
+  .field-row button[type="submit"] {
+    flex: none;
+    background: #222;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 14px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: -0.02em;
+  }
+  .field-row button[type="submit"]:hover { background: #2c2c2c; }
+  #enter-btn {
+    margin-top: 6px;
+    width: 100%;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 650;
+    letter-spacing: -0.06em;
+    padding: 18px 20px;
+    cursor: pointer;
+  }
+  #enter-btn:hover { background: #ececec; }
+  #enter-btn:disabled { opacity: .4; cursor: default; }
+  #reset-recs {
+    justify-self: center;
+    background: none;
+    border: 0;
+    color: #8a8a8a;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 8px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #reset-recs:hover { color: #fff; }
+  #entry-msg {
+    min-height: 1.3em;
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    color: #f0c0c0;
+  }
+  #entry-msg:empty { display: none; }
+  #site-banner {
+    display: none;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    z-index: 35;
+    width: min(420px, calc(100% - 24px));
+    background: rgba(22,22,22,.94);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #eee;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #site-banner.show { display: flex; }
+  #site-banner.urgent { background: #161616; border-color: #fff; }
+  #site-banner a, #empty-fallback a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #111;
+    background: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    border-radius: 999px;
+    padding: 8px 12px;
+    letter-spacing: -0.02em;
+  }
+  #scroller {
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    background: #000;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.is-entry #scroller {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  @media (min-width: 720px) {
+    body:not(.fit-landscape) #scroller {
+      width: min(420px, 100%);
+      margin: 0 auto;
+      border-left: 1px solid #1c1c1c;
+      border-right: 1px solid #1c1c1c;
+    }
+  }
+  .slide {
+    position: relative;
+    height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    background: #000;
+    overflow: hidden;
+  }
+  .media, .thumb {
+    position: absolute;
+    inset: 0;
+    background: #000;
+  }
+  .thumb {
+    background-size: cover;
+    background-position: center;
+    filter: saturate(1.05) contrast(1.05);
+  }
+  .media iframe, .yt-persistent, .yt-persistent iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+  }
+  .yt-persistent { background: #000; }
+  body.fit-landscape .thumb { display: none; }
+  body.fit-landscape .yt-persistent {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(100vw, calc(100dvh * 16 / 9));
+    height: min(100dvh, calc(100vw * 9 / 16));
+  }
+  body.fit-landscape .yt-persistent iframe {
+    inset: 0;
+    transform: none;
+  }
+  .meta {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 72px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.72));
+    pointer-events: none;
+    z-index: 5;
+  }
+  .meta .cat {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .7;
+    margin-bottom: 6px;
+  }
+  .meta h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .meta p { margin: 0; font-size: 13px; opacity: .8; }
+  #hint, #empty-fallback {
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    display: none;
+    place-items: center;
+    text-align: center;
+    padding: 24px;
+    pointer-events: none;
+  }
+  #hint.show { display: grid; }
+  #hint span {
+    background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  #empty-fallback { display: none; pointer-events: auto; color: #ddd; }
+  #empty-fallback.show { display: grid; }
+  #empty-fallback .box {
+    width: min(420px, 100%);
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+  }
+  #empty-fallback p { margin: 0; font-size: 15px; line-height: 1.45; }
+</style>
+</head>
+<body class="is-entry">
+  <div id="yt-stage"></div>
+  <div id="entry">
+    <div class="entry-top">
+      <a id="entry-back" href="../../index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Back
+      </a>
+    </div>
+    <div class="entry-inner">
+      <div class="entry-brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 1.15c.32 3.55 2.28 6.62 6.5 8.15-4.22 1.53-6.18 4.6-6.5 8.15-.32-3.55-2.28-6.62-6.5-8.15C9.72 7.77 11.68 4.7 12 1.15z"/></svg>
+        GROK GAMES
+      </div>
+      <h1>Shorts</h1>
+      <p class="lede">Swipe a feed that adapts to what you watch, search for a Short, or paste any YouTube link.</p>
+      <form id="search-form" class="field-row" autocomplete="off">
+        <input id="search-input" type="search" placeholder="Search shorts" enterkeyhint="search">
+        <button type="submit" id="search-btn">Search</button>
+      </form>
+      <form id="paste-form" class="field-row" autocomplete="off">
+        <input id="paste-input" type="url" inputmode="url" placeholder="Paste a YouTube link" enterkeyhint="go">
+        <button type="submit" id="paste-btn">Watch</button>
+      </form>
+      <p id="entry-msg" role="status"></p>
+      <button type="button" id="enter-btn">ENTER</button>
+      <button type="button" id="reset-recs">Reset recommendations</button>
+    </div>
+  </div>
+  <div id="site-banner">
+    <span id="banner-text">YouTube cannot play videos from a downloaded copy (Error 153). Open the feed on the Grok Games site.</span>
+    <a id="open-live" href="https://grok-games-hub.web.app/games/feed/">Open the feed on the Grok Games site</a>
+  </div>
+  <div id="scroller" aria-label="Shorts feed"></div>
+  <div id="hint"><span>Swipe, scroll, or use the arrow keys. Tap to pause.</span></div>
+  <div id="empty-fallback">
+    <div class="box">
+      <p id="empty-text">This feed needs a network connection to load videos.</p>
+      <a href="https://grok-games-hub.web.app/games/feed/">Open the feed on the Grok Games site</a>
+    </div>
+  </div>
+  <script src="recommend.js"></script>
+  <script src="feed-seed.js"></script>
+  <script>
+  (function () {
+    var LIVE_URL = "https://grok-games-hub.web.app/games/feed/";
+    var LIVE_ORIGIN = "https://grok-games-hub.web.app";
+    var isFile = location.protocol === "file:";
+
+    /* Direct YouTube embeds from file:// always hit Error 153 (null origin).
+       The zip copy therefore frames the live feed so YouTube sees the live
+       site as its parent. Internet required. The online login is stored on
+       that site, not in the zip, so it may ask for the password once. */
+    function bootZipWrapper(live) {
+      var bar = document.getElementById("entry");
+      var banner = document.getElementById("site-banner");
+      var scroller = document.getElementById("scroller");
+      var hint = document.getElementById("hint");
+      var emptyBox = document.getElementById("empty-fallback");
+      if (bar) bar.remove();
+      if (hint) hint.remove();
+      if (emptyBox) emptyBox.remove();
+      if (scroller) scroller.remove();
+      if (banner) banner.classList.remove("show");
+      var frame = document.createElement("iframe");
+      frame.id = "live-feed";
+      frame.title = "Grok Games Feed";
+      frame.src = live;
+      frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      frame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:1;";
+      document.body.appendChild(frame);
+      window.addEventListener("message", function (ev) {
+        var d = ev.data;
+        if (!d || d.type !== "gg-feed-exit") return;
+        if (ev.origin && ev.origin !== LIVE_ORIGIN) return;
+        location.href = new URL("../../index.html", location.href).href;
+      });
+      frame.addEventListener("error", function () {
+        if (banner) {
+          banner.classList.add("show", "urgent");
+          var t = document.getElementById("banner-text");
+          if (t) t.textContent = "Could not load the live feed. Open it on the Grok Games site.";
+        }
+      });
+    }
+
+    if (isFile) {
+      bootZipWrapper(LIVE_URL);
+      return;
+    }
+
+    var scroller = document.getElementById("scroller");
+    var banner = document.getElementById("site-banner");
+    var bannerText = document.getElementById("banner-text");
+    var hint = document.getElementById("hint");
+    var emptyBox = document.getElementById("empty-fallback");
+    var entryMsg = document.getElementById("entry-msg");
+    var enterBtn = document.getElementById("enter-btn");
+    var ytStage = document.getElementById("yt-stage");
+    var wantUnmute = false;
+    var userPaused = false;
+    var watchMode = false;
+    var singleMode = false;
+    var recState = FeedRecs.load();
+    var videos = [];
+    var queueSource = [];
+    var pendingQueue = [];
+    var slides = [];
+    var active = -1;
+    var watch = null;
+    var ytReady = null;
+    var wheelLock = false;
+    var looping = 0;
+    var embedErrors = 0;
+    var persistent = { player: null, ready: false, slideIndex: -1, host: null, retries: [] };
+    var slideObserver = null;
+    var navLock = false;
+    var cueTimer = null;
+
+    try {
+      history.replaceState({ feed: "entry" }, "", location.pathname + location.search);
+    } catch (e) {}
+
+    function setEntryMessage(text) {
+      entryMsg.textContent = text || "";
+    }
+
+    function exitToLauncher() {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: "gg-feed-exit" }, "*"); } catch (e) {}
+        return;
+      }
+      location.href = "../../index.html";
+    }
+
+    document.getElementById("entry-back").addEventListener("click", function (e) {
+      e.preventDefault();
+      exitToLauncher();
+    });
+
+    document.getElementById("reset-recs").addEventListener("click", function () {
+      recState = FeedRecs.reset();
+      setEntryMessage("Recommendations were reset on this device.");
+    });
+
+    function thumbUrl(id) {
+      return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+    }
+
+    function loadYT() {
+      if (ytReady) return ytReady;
+      ytReady = new Promise(function (resolve) {
+        if (window.YT && YT.Player) return resolve();
+        var settled = false;
+        window.onYouTubeIframeAPIReady = function () {
+          if (!settled) { settled = true; resolve(); }
+        };
+        var s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        s.onerror = function () { if (!settled) { settled = true; resolve(); } };
+        document.head.appendChild(s);
+        setTimeout(function () { if (!settled) { settled = true; resolve(); } }, 8000);
+      });
+      return ytReady;
+    }
+
+    function loadFeedData() {
+      return new Promise(function (resolve) {
+        fetch("feed.json", { cache: "no-store" }).then(function (res) {
+          if (!res.ok) throw new Error("feed " + res.status);
+          return res.json();
+        }).then(resolve).catch(function () {
+          resolve(window.FEED_SEED || { videos: [] });
+        });
+      });
+    }
+
+    function parseYouTubeTime(t) {
+      t = String(t || "").trim();
+      if (!t) return 0;
+      if (/^\d+$/.test(t)) return parseInt(t, 10);
+      var h = 0, m = 0, sec = 0, ok = false;
+      var mh = t.match(/(\d+)h/i);
+      var mm = t.match(/(\d+)m/i);
+      var ms = t.match(/(\d+)s/i);
+      if (mh) { h = +mh[1]; ok = true; }
+      if (mm) { m = +mm[1]; ok = true; }
+      if (ms) { sec = +ms[1]; ok = true; }
+      return ok ? h * 3600 + m * 60 + sec : 0;
+    }
+
+    function parseYouTubeInput(raw) {
+      var s = String(raw || "").trim();
+      if (!s) return null;
+      if (/^[\w-]{11}$/.test(s)) return { id: s, start: 0, isShort: false };
+      try {
+        if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/\//, "");
+        var url = new URL(s);
+        var host = url.hostname.replace(/^www\./i, "").toLowerCase();
+        if (host.indexOf("youtube.com") === -1 && host !== "youtu.be" && host.indexOf("youtube-nocookie.com") === -1) {
+          return null;
+        }
+        if (host.indexOf("m.youtube.com") !== -1 || host.indexOf("music.youtube.com") !== -1) {
+          host = host.replace(/^m\./, "").replace(/^music\./, "");
+        }
+        var id = null;
+        var path = url.pathname || "";
+        var isShort = /\/shorts\//i.test(path);
+        if (host === "youtu.be") {
+          id = path.split("/").filter(Boolean)[0] || "";
+        } else {
+          id = url.searchParams.get("v") || url.searchParams.get("video_id") || "";
+          if (!id) {
+            var m = path.match(/\/(?:shorts|embed|live|v|e|watch)\/([\w-]{11})/);
+            if (m) id = m[1];
+          }
+        }
+        id = String(id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 11);
+        if (!/^[\w-]{11}$/.test(id)) return null;
+        var t = url.searchParams.get("t") || url.searchParams.get("start") || url.searchParams.get("time_continue");
+        if (!t && url.hash) {
+          var hm = url.hash.match(/(?:t|start)=([0-9hms]+)/i);
+          if (hm) t = hm[1];
+        }
+        return { id: id, start: parseYouTubeTime(t), isShort: isShort };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function searchVideos(q) {
+      q = String(q || "").trim().toLowerCase();
+      if (!q) return videos.slice();
+      var scored = [];
+      videos.forEach(function (v) {
+        var title = (v.title || "").toLowerCase();
+        var channel = (v.channel || "").toLowerCase();
+        var cat = (v.category || "").toLowerCase();
+        var pretty = prettyCat(v.category).toLowerCase();
+        var score = 0;
+        if (title === q) score = 40;
+        else if (title.indexOf(q) === 0) score = 30;
+        else if (title.indexOf(q) >= 0) score = 20;
+        if (channel.indexOf(q) >= 0) score = Math.max(score, 15);
+        if (cat.indexOf(q) >= 0 || pretty.indexOf(q) >= 0) score = Math.max(score, 10);
+        if (score) scored.push({ v: v, score: score });
+      });
+      scored.sort(function (a, b) { return b.score - a.score; });
+      return scored.map(function (x) { return x.v; });
+    }
+
+    function detachPlayerHost() {
+      /* Player stays in #yt-stage for the life of the page. Moving the
+         YouTube iframe between slides breaks loadVideoById. */
+    }
+
+    function rebuild(list, useAsIs) {
+      closeWatch(true);
+      clearPlaybackRetries();
+      detachPlayerHost();
+      scroller.innerHTML = "";
+      scroller.scrollTop = 0;
+      slides = [];
+      active = -1;
+      persistent.slideIndex = -1;
+      queueSource = (list && list.length) ? list.slice() : [];
+      var queue = (singleMode || useAsIs) ? queueSource.slice() : FeedRecs.buildQueue(queueSource, recState);
+      queue.forEach(function (v, i) { slides.push(makeSlide(v, i)); });
+      observeSlides();
+    }
+
+    function makeSlide(v, i) {
+      var el = document.createElement("article");
+      el.className = "slide";
+      el.dataset.i = String(i);
+      el.innerHTML =
+        '<div class="thumb" style="background-image:url(\'' + thumbUrl(v.id) + "')\"></div>" +
+        '<div class="media" hidden></div>' +
+        '<div class="meta"><div class="cat">' + escapeHtml(prettyCat(v.category)) + "</div>" +
+        "<h2>" + escapeHtml(v.title || "Short") + "</h2>" +
+        "<p>" + escapeHtml(v.channel || "") + "</p></div>";
+      scroller.appendChild(el);
+      return { el: el, video: v, media: el.querySelector(".media") };
+    }
+
+    function prettyCat(c) {
+      var map = { sports: "Sports", baseball: "Baseball", golf: "Golf", funny: "Funny", gaming: "Gaming", science: "Science", food: "Food", animals: "Animals", music: "Music", education: "Education", tech: "Tech", cars: "Cars", video: "Video", shorts: "Shorts" };
+      return map[c] || (c ? c.charAt(0).toUpperCase() + c.slice(1) : "Feed");
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function (ch) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+      });
+    }
+
+    function currentIndex() {
+      var mid = scroller.scrollTop + scroller.clientHeight / 2;
+      var best = 0, dist = Infinity;
+      for (var i = 0; i < slides.length; i++) {
+        var t = slides[i].el.offsetTop + slides[i].el.offsetHeight / 2;
+        var d = Math.abs(t - mid);
+        if (d < dist) { dist = d; best = i; }
+      }
+      return best;
+    }
+
+    function go(delta) {
+      if (!watchMode || !slides.length) return;
+      if (singleMode && slides.length < 2) return;
+      var i = Math.max(0, Math.min(slides.length - 1, (active < 0 ? 0 : active) + delta));
+      if (i === slides.length - 1 && delta > 0) maybeExtend();
+      navLock = true;
+      slides[i].el.scrollIntoView({ behavior: "smooth", block: "start" });
+      setActive(i);
+      setTimeout(function () { navLock = false; }, 520);
+    }
+
+    function maybeExtend() {
+      if (singleMode || looping || queueSource.length < 2) return;
+      looping = 1;
+      var extra = FeedRecs.buildQueue(queueSource, recState);
+      extra.forEach(function (v) {
+        var last = slides.length ? slides[slides.length - 1].video.id : null;
+        if (v.id === last) return;
+        var s = makeSlide(v, slides.length);
+        slides.push(s);
+        if (slideObserver) slideObserver.observe(s.el);
+      });
+      setTimeout(function () { looping = 0; }, 200);
+    }
+
+    function playerOrigin() {
+      return location.protocol === "https:" ? location.origin : undefined;
+    }
+
+    function clearPlaybackRetries() {
+      (persistent.retries || []).forEach(function (id) { clearTimeout(id); });
+      persistent.retries = [];
+    }
+
+    function later(fn, ms) {
+      var id = setTimeout(fn, ms);
+      persistent.retries.push(id);
+    }
+
+
+    /* Muted autoplay is allowed without a tap. After ENTER, a search, a
+       pasted link, or the first tap, later slides try to keep sound. If a
+       browser blocks unmuted play, fall back to muted autoplay — never a play button. */
+    function kickPlayback(immediate) {
+      var p = persistent.player;
+      if (!p || !persistent.ready || userPaused || !watchMode) return;
+      clearPlaybackRetries();
+      var playMuted = function () {
+        try { p.mute(); p.playVideo(); } catch (e) {}
+      };
+      var playPreferred = function () {
+        try {
+          if (wantUnmute) {
+            p.unMute();
+            p.playVideo();
+            p.unMute();
+          } else {
+            p.mute();
+            p.playVideo();
+          }
+        } catch (e) { playMuted(); }
+      };
+      playPreferred();
+      later(function () {
+        if (persistent.slideIndex !== active || !persistent.player || userPaused || !watchMode) return;
+        try {
+          var st = persistent.player.getPlayerState();
+          if (st !== 1) playMuted();
+          else if (wantUnmute && persistent.player.isMuted && persistent.player.isMuted()) {
+            try { persistent.player.unMute(); } catch (e) {}
+            later(function () {
+              if (persistent.slideIndex !== active || !persistent.player || userPaused || !watchMode) return;
+              try {
+                if (persistent.player.getPlayerState() !== 1) playMuted();
+              } catch (e) { playMuted(); }
+            }, 200);
+          }
+        } catch (e) { playMuted(); }
+      }, 400);
+      later(function () {
+        if (persistent.slideIndex !== active || !persistent.player || userPaused || !watchMode) return;
+        try {
+          if (persistent.player.getPlayerState() !== 1) playMuted();
+        } catch (e) { playMuted(); }
+      }, 800);
+      later(function () {
+        if (persistent.slideIndex !== active || userPaused || !watchMode) return;
+        try {
+          if (persistent.player && persistent.player.getPlayerState() === 1) return;
+        } catch (e) {}
+        if (singleMode) {
+          leaveWatch(false);
+          setEntryMessage("This video can’t be played here. It may be private, unavailable, or the owner may have disabled embedding.");
+        } else {
+          onEmbedError(active);
+        }
+      }, 1800);
+    }
+
+    function currentStartSeconds() {
+      if (active < 0 || !slides[active]) return 0;
+      var v = slides[active].video;
+      return v && v._start ? v._start : 0;
+    }
+
+    function showOnPersistentPlayer(i, syncPlay) {
+      if (i < 0 || i >= slides.length) return;
+      var id = slides[i].video.id;
+      var start = slides[i].video._start || 0;
+      persistent.slideIndex = i;
+      clearPlaybackRetries();
+      if (!persistent.player) {
+        ensurePersistentPlayer(id, start);
+        return;
+      }
+      if (!persistent.ready) return;
+      try {
+        var data = persistent.player.getVideoData && persistent.player.getVideoData();
+        var loaded = (data && data.video_id) || persistent.loadedId;
+        if (loaded === id && Math.abs((persistent.loadedStart || 0) - start) < 1) {
+          if (wantUnmute) persistent.player.unMute();
+          else persistent.player.mute();
+          persistent.player.playVideo();
+        } else {
+          if (wantUnmute) persistent.player.unMute();
+          else persistent.player.mute();
+          persistent.player.loadVideoById({ videoId: id, startSeconds: start || 0 });
+          persistent.player.playVideo();
+          if (wantUnmute) persistent.player.unMute();
+        }
+        persistent.loadedId = id;
+        persistent.loadedStart = start || 0;
+      } catch (e) {}
+      kickPlayback(!!syncPlay);
+    }
+
+    function ensurePersistentPlayer(firstId, startSeconds) {
+      if (persistent.player || !firstId) return;
+      loadYT().then(function () {
+        if (persistent.player || !(window.YT && YT.Player)) return;
+        var host = document.createElement("div");
+        host.className = "yt-persistent";
+        var mount = document.createElement("div");
+        host.appendChild(mount);
+        persistent.host = host;
+        if (ytStage) ytStage.appendChild(host);
+        var failed = false;
+        var player = new YT.Player(mount, {
+          host: "https://www.youtube-nocookie.com",
+          videoId: firstId,
+          width: "100%",
+          height: "100%",
+          playerVars: {
+            autoplay: 0,
+            mute: 1,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            controls: 0,
+            fs: 0,
+            iv_load_policy: 3,
+            disablekb: 1,
+            enablejsapi: 1,
+            start: startSeconds || 0,
+            origin: playerOrigin()
+          },
+          events: {
+            onReady: function () {
+              persistent.ready = true;
+              persistent.loadedId = firstId;
+              persistent.loadedStart = startSeconds || 0;
+              try { player.mute(); } catch (e) {}
+              if (!watchMode) {
+                try { player.pauseVideo(); } catch (e) {}
+                return;
+              }
+              if (active >= 0 && slides[active] && slides[active].video.id !== firstId) {
+                showOnPersistentPlayer(active, true);
+              } else {
+                persistent.slideIndex = active >= 0 ? active : 0;
+                kickPlayback(true);
+              }
+            },
+            onStateChange: function (ev) {
+              if (!watchMode) return;
+              if (ev.data === YT.PlayerState.PLAYING) {
+                clearPlaybackRetries();
+                if (wantUnmute) {
+                  try { player.unMute(); } catch (e) {}
+                }
+              }
+              if (ev.data === YT.PlayerState.CUED || ev.data === YT.PlayerState.UNSTARTED) {
+                if (persistent.slideIndex === active && !userPaused) kickPlayback();
+              }
+              if (ev.data === YT.PlayerState.ENDED || ev.data === 0) {
+                if (watch && slides[persistent.slideIndex] && watch.video.id === slides[persistent.slideIndex].video.id) {
+                  watch.loops += 1;
+                  watch.full = true;
+                }
+                if (!singleMode) {
+                  try { player.seekTo(0, true); player.playVideo(); } catch (e) {}
+                }
+              }
+            },
+            onError: function () {
+              if (failed) return;
+              failed = true;
+              embedErrors += 1;
+              onEmbedError(persistent.slideIndex >= 0 ? persistent.slideIndex : active);
+              setTimeout(function () { failed = false; }, 500);
+            }
+          }
+        });
+        persistent.player = player;
+      });
+    }
+
+    function observeSlides() {
+      if (slideObserver) slideObserver.disconnect();
+      slideObserver = new IntersectionObserver(function (entries) {
+        if (!watchMode || navLock) return;
+        var best = null, ratio = 0;
+        for (var i = 0; i < entries.length; i++) {
+          var en = entries[i];
+          if (en.isIntersecting && en.intersectionRatio >= ratio) {
+            best = en;
+            ratio = en.intersectionRatio;
+          }
+        }
+        if (best && ratio >= 0.55) {
+          var idx = +best.target.dataset.i;
+          if (!isNaN(idx)) setActive(idx);
+        }
+      }, { root: scroller, threshold: [0.55, 0.7, 0.85, 0.98] });
+      slides.forEach(function (s) { slideObserver.observe(s.el); });
+    }
+
+    function setActive(i) {
+      if (!watchMode || i < 0 || i >= slides.length) return;
+      if (i === active) {
+        kickPlayback();
+        return;
+      }
+      if (active >= 0) closeWatch(false);
+      active = i;
+      userPaused = false;
+      for (var n = 0; n < slides.length; n++) {
+        slides[n].el.classList.toggle("is-active", n === i);
+      }
+      showOnPersistentPlayer(i);
+      startWatch(slides[i].video);
+      if (!singleMode && i > slides.length - 4) maybeExtend();
+    }
+
+    function enterWatch(list, opts) {
+      opts = opts || {};
+      if (!list || !list.length) return false;
+      if (cueTimer) { clearTimeout(cueTimer); cueTimer = null; }
+      wantUnmute = true;
+      userPaused = false;
+      singleMode = !!opts.single;
+      embedErrors = 0;
+      emptyBox.classList.remove("show");
+      document.body.classList.toggle("fit-landscape", !!opts.landscape);
+      document.body.classList.remove("is-entry");
+      document.body.classList.add("is-watching");
+      watchMode = true;
+      if (!opts.fromPop) {
+        try { history.pushState({ feed: "watch" }, "", "#watch"); } catch (e) {}
+      }
+      rebuild(list, !!opts.useAsIs);
+      if (!slides.length) {
+        leaveWatch(false);
+        return false;
+      }
+      if (opts.fromPop) {
+        setActive(0);
+      } else {
+        active = 0;
+        slides[0].el.classList.add("is-active");
+        startWatch(slides[0].video);
+        showOnPersistentPlayer(0, true);
+        kickPlayback(true);
+      }
+      return true;
+    }
+
+    function leaveWatch(fromPop) {
+      if (!watchMode) return;
+      watchMode = false;
+      closeWatch(true);
+      userPaused = true;
+      try { if (persistent.player) persistent.player.pauseVideo(); } catch (e) {}
+      detachPlayerHost();
+      document.body.classList.remove("is-watching", "fit-landscape");
+      document.body.classList.add("is-entry");
+      hint.classList.remove("show");
+      singleMode = false;
+      if (!fromPop && location.hash === "#watch") {
+        try { history.back(); } catch (e) {}
+      }
+      if (videos.length) {
+        pendingQueue = FeedRecs.buildQueue(videos, recState);
+        if (pendingQueue[0] && persistent.ready) {
+          var nextId = pendingQueue[0].id;
+          cueTimer = setTimeout(function () {
+            cueTimer = null;
+            if (watchMode || !persistent.player) return;
+            try {
+              persistent.loadedId = nextId;
+              persistent.loadedStart = 0;
+              persistent.player.mute();
+              persistent.player.cueVideoById({ videoId: nextId, startSeconds: 0 });
+            } catch (e) {}
+          }, 500);
+        }
+      }
+    }
+
+    window.addEventListener("popstate", function () {
+      if (watchMode) leaveWatch(true);
+    });
+
+    function startWatch(v) {
+      watch = { video: v, start: Date.now(), last: Date.now(), watchMs: 0, pct: 0, full: false, loops: 0, skip: false };
+    }
+
+    function samplePct() {
+      if (!watch || active < 0 || !persistent.player) return;
+      try {
+        var p = persistent.player;
+        var t = p.getCurrentTime && p.getCurrentTime();
+        var d = p.getDuration && p.getDuration();
+        if (d && d > 0 && typeof t === "number") {
+          watch.pct = Math.max(watch.pct, Math.min(1, t / d));
+          if (watch.pct >= 0.9) watch.full = true;
+        }
+      } catch (e) {}
+    }
+
+    function closeWatch(pausing) {
+      if (!watch) return;
+      samplePct();
+      watch.watchMs += Date.now() - watch.start;
+      var ev = {
+        category: watch.video.category,
+        channelId: watch.video.channelId,
+        channel: watch.video.channel,
+        watchMs: watch.watchMs,
+        pct: watch.pct,
+        full: watch.full,
+        loops: watch.loops
+      };
+      if (!watch.video._pasted) {
+        FeedRecs.recordEvent(recState, ev);
+        FeedRecs.save(recState);
+      }
+      watch = null;
+    }
+
+    function onEmbedError(i) {
+      if (singleMode || (slides[i] && slides[i].video && slides[i].video._pasted)) {
+        leaveWatch(false);
+        setEntryMessage("This video can’t be played here. It may be private, unavailable, or the owner may have disabled embedding.");
+        return;
+      }
+      if (slides[i]) slides[i].el.dataset.failed = "1";
+      if (active === i) {
+        var next = i + 1;
+        while (next < slides.length && slides[next].el.dataset.failed) next++;
+        if (next < slides.length) go(next - i);
+        else if (embedErrors >= Math.min(3, slides.length)) {
+          leaveWatch(false);
+          setEntryMessage("These videos could not be embedded. Try again, or open a different Short.");
+        }
+      }
+    }
+
+    function startFeedFromEnter() {
+      setEntryMessage("");
+      if (!videos.length) {
+        setEntryMessage("The feed has no videos to play right now.");
+        return;
+      }
+      var list = pendingQueue.length ? pendingQueue : FeedRecs.buildQueue(videos, recState);
+      enterWatch(list, { landscape: false, useAsIs: true });
+    }
+
+    enterBtn.addEventListener("click", startFeedFromEnter);
+
+    document.getElementById("search-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = document.getElementById("search-input").value;
+      var found = searchVideos(q);
+      if (!String(q || "").trim()) {
+        startFeedFromEnter();
+        return;
+      }
+      if (!found.length) {
+        setEntryMessage("No matching Shorts.");
+        return;
+      }
+      setEntryMessage("");
+      enterWatch(found, { landscape: false });
+    });
+
+    document.getElementById("paste-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var raw = document.getElementById("paste-input").value;
+      var parsed = parseYouTubeInput(raw);
+      if (!parsed) {
+        setEntryMessage("That doesn’t look like a YouTube link. Paste a watch, youtu.be, Shorts, or embed URL.");
+        return;
+      }
+      setEntryMessage("");
+      enterWatch([{
+        id: parsed.id,
+        title: "YouTube video",
+        channel: parsed.isShort ? "Shorts" : "YouTube",
+        channelId: "",
+        category: parsed.isShort ? "shorts" : "video",
+        _pasted: true,
+        _start: parsed.start
+      }], { single: true, landscape: !parsed.isShort });
+    });
+
+    scroller.addEventListener("scroll", function () {
+      if (!watchMode) return;
+      var i = currentIndex();
+      if (i !== active) setActive(i);
+    }, { passive: true });
+
+    scroller.addEventListener("wheel", function (e) {
+      if (!watchMode) return;
+      if (Math.abs(e.deltaY) < 12) return;
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true;
+      go(e.deltaY > 0 ? 1 : -1);
+      setTimeout(function () { wheelLock = false; }, 480);
+    }, { passive: false });
+
+    function togglePause() {
+      var p = persistent.player;
+      if (!p || !persistent.ready || !watchMode) return;
+      userPaused = !userPaused;
+      try {
+        if (userPaused) p.pauseVideo();
+        else p.playVideo();
+      } catch (e) {}
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (watchMode) leaveWatch(false);
+        else exitToLauncher();
+        return;
+      }
+      if (!watchMode) return;
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === "j") {
+        e.preventDefault();
+        go(1);
+      } else if (e.key === "ArrowUp" || e.key === "PageUp" || e.key === "k") {
+        e.preventDefault();
+        go(-1);
+      } else if (e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        togglePause();
+      }
+    });
+
+    document.addEventListener("pointerdown", function (e) {
+      if (!watchMode) return;
+      if (e.target.closest("#entry") || e.target.closest("#site-banner") || e.target.closest("#empty-fallback")) return;
+      try {
+        if (persistent.player && persistent.player.isMuted && persistent.player.isMuted()) {
+          wantUnmute = true;
+          userPaused = false;
+          kickPlayback(true);
+          return;
+        }
+      } catch (err) {}
+      togglePause();
+    });
+
+    setInterval(function () { if (watchMode && watch) samplePct(); }, 800);
+
+    loadYT();
+
+    loadFeedData().then(function (feed) {
+      videos = (feed && feed.videos) ? feed.videos.slice() : [];
+      if (!videos.length) {
+        enterBtn.disabled = true;
+        setEntryMessage("This feed needs a network connection to load videos.");
+        return;
+      }
+      pendingQueue = FeedRecs.buildQueue(videos, recState);
+      var first = pendingQueue[0] || videos[0];
+      if (first) ensurePersistentPlayer(first.id, 0);
+    });
+
+    window.__feedParseYouTubeInput = parseYouTubeInput;
+    window.__feedTest = function () {
+      var p = persistent.player;
+      var info = {
+        watchMode: watchMode,
+        entry: document.body.classList.contains("is-entry"),
+        landscape: document.body.classList.contains("fit-landscape"),
+        singleMode: singleMode,
+        active: active,
+        ready: !!(p && persistent.ready),
+        wantUnmute: wantUnmute,
+        userPaused: userPaused,
+        slideCount: slides.length,
+        videoId: (slides[active] && slides[active].video) ? slides[active].video.id : null
+      };
+      if (!p || !persistent.ready) return info;
+      try {
+        info.state = p.getPlayerState();
+        info.muted = p.isMuted();
+        info.time = p.getCurrentTime();
+        info.paused = info.state !== 1;
+        var data = p.getVideoData && p.getVideoData();
+        if (data && data.video_id) info.playingId = data.video_id;
+      } catch (e) {
+        info.error = String(e);
+      }
+      return info;
+    };
+  })();
+  </script>
+</body>
+</html>
