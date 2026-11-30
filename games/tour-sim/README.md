@@ -1,8 +1,14 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.14.9, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.14.10, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.14.10
+
+- **Slower hole intro.** The camera flyover at the start of a hole takes about twice as long: later holes 2.4–4.0 seconds (was 1.2–2.0), first hole 7.2–10 seconds (was 3.6–6.5, now capped at 10 so a long par 5 does not run past 13 seconds). Tap, Space, or Enter still skips it.
+- **Career opens on the career menu.** Entering Career always lands on the career hub, not the casino. A name clash had overwritten the career save-slot function `showSlots` with the casino Tour Reels `showSlots`, so the Career button opened the casino. Existing saves are fixed; a career that was last used in the casino still opens on the career menu.
+- **Putting meter scales with level.** At Reggie, Easy, and Medium the fill is still 1.7 seconds. It gets gradually faster at higher levels and caps at 1.55× (about 1.10 seconds) at Mythic, well below the full-swing meter (3.8× / about 0.68 seconds at Mythic).
 
 ## v1.14.9
 Career and event cards that still used a dark panel after the Modern Clean restyle — rival chirp/chat, event forecast, jacket locker, challenge and cart-race offers, injury notes, auction lots, recap slides, trophy tiles, and similar — now use cream panels with dark, readable body text. Colored headings (orange rival names, blue forecast titles) stay. “What you need next” status colors were darkened so they hold up on the light background.
