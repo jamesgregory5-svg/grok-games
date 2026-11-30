@@ -210,6 +210,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "st": {
+            ".validate": "newData.val() === 'online' || newData.val() === 'game' || newData.val() === 'away'"
           }
         }
       }
@@ -232,6 +235,15 @@
           "$other": {
             ".validate": false
           }
+        }
+      }
+    },
+    "typing": {
+      "$cid": {
+        ".read": "auth != null && ($cid.beginsWith('g-') || $cid.contains(auth.uid))",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && ($cid.beginsWith('g-') || ($cid.contains(auth.uid) && $cid.contains('_')))",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000 && $cid.length <= 80"
         }
       }
     }

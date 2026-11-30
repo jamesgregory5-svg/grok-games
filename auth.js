@@ -458,6 +458,7 @@
     "city-sim": "City Sim",
     "feed": "Link Player",
     "messages": "Messages",
+    "friends": "Friends",
     "casino": "Grok Casino",
     "grok-blast": "Grok Blast",
     "grok-snake": "Grok Snake",
@@ -502,6 +503,12 @@
     return name.length > 24 ? name.slice(0, 24) : name;
   }
 
+  // online = on the hub / Messages / Friends; game = in a game; away = tab hidden.
+  function presenceStatus(page) {
+    try { if (document.hidden) return "away"; } catch (e) {}
+    return (page === "Hub" || page === "Messages" || page === "Friends") ? "online" : "game";
+  }
+
   function writePresence() {
     if (!presenceState.meRef) return;
     var path = currentPath();
@@ -513,7 +520,7 @@
       path: String(path || "/").slice(0, 200)
     }).catch(function () {});
     if (presenceState.pubRef) {
-      presenceState.pubRef.set({ name: presenceName(), page: page }).catch(function () {});
+      presenceState.pubRef.set({ name: presenceName(), page: page, st: presenceStatus(page) }).catch(function () {});
     }
   }
 
@@ -599,6 +606,17 @@
               '<button type="button" class="gg-alt" data-act="dismiss">Dismiss</button>' +
             "</div>" +
           "</div>";
+      } else if (item.kind === "friend") {
+        html =
+          '<div class="gg-box">' +
+            '<div class="gg-sub">Friend request</div>' +
+            "<h2>" + escapeAlertHtml(item.fromName || "Someone") + "</h2>" +
+            "<p>" + escapeAlertHtml((item.fromName || "Someone") + " wants to be friends.") + "</p>" +
+            '<div class="gg-actions">' +
+              '<button type="button" data-act="faccept">Accept</button>' +
+              '<button type="button" class="gg-alt" data-act="flater">Later</button>' +
+            "</div>" +
+          "</div>";
       } else if (item.kind === "invite") {
         var gameName = item.game === "tour-sim" ? "Tour Sim" : "City Sim";
         var detail = item.game === "tour-sim"
@@ -641,6 +659,8 @@
           answerInviteNotice(item, true);
         } else if (act === "decline") {
           answerInviteNotice(item, false);
+        } else if (act === "faccept") {
+          answerFriendNotice(item, true);
         }
         flushAlertQueue();
       });
@@ -698,6 +718,7 @@
 
   function enqueueNotice(item) {
     if (!item || !item.id) return;
+    if (item.from && presenceState.blocked && presenceState.blocked[item.from]) return;
     if (presenceState.shownAlerts && presenceState.shownAlerts[item.id]) return;
     if (!presenceState.shownAlerts) presenceState.shownAlerts = {};
     if (!presenceState.alertQueue) presenceState.alertQueue = [];
@@ -801,16 +822,56 @@
         if (window.__msgOpenCid && window.__msgOpenCid === cid) return;
         var names = c.names || {};
         var fromName = names[c.lastFrom] || "Someone";
+        if (c.group && c.title) fromName += " in " + c.title;
         enqueueNotice({
           kind: "message",
           id: "msg:" + cid + ":" + at,
           cid: cid,
+          from: c.lastFrom,
           fromName: fromName,
           preview: String(c.lastText || "").slice(0, 120)
         });
       });
     }, function () {});
     return function () { try { unsub(); } catch (e) {} };
+  }
+
+  // Your block list (to hide their notices) and new friend requests.
+  function startSocialWatch() {
+    if (!fbDb || !fbUser || !fbDb.collection) return function () {};
+    presenceState.blocked = {};
+    var u1 = fbDb.collection("blocks").doc(fbUser.uid).collection("list").onSnapshot(function (snap) {
+      var b = {};
+      snap.forEach(function (d) { b[d.id] = true; });
+      presenceState.blocked = b;
+    }, function () {});
+    var primed = false, frIds = {};
+    var u2 = fbDb.collection("friendReqs").where("to", "==", fbUser.uid).onSnapshot(function (snap) {
+      snap.docChanges().forEach(function (ch) {
+        var r = ch.doc.data() || {};
+        if (ch.type === "removed") { dropNotice(frIds[ch.doc.id]); delete frIds[ch.doc.id]; return; }
+        var id = "fr:" + ch.doc.id + ":" + (r.at || 0);
+        frIds[ch.doc.id] = id;
+        // On first load, only pop requests from the last 10 minutes.
+        if (!primed && Date.now() - (r.at || 0) > 600000) return;
+        enqueueNotice({ kind: "friend", id: id, from: r.from, fromName: r.fromName || "Someone", ref: ch.doc.ref });
+      });
+      primed = true;
+    }, function () {});
+    return function () { try { u1(); } catch (e) {} try { u2(); } catch (e) {} };
+  }
+
+  function answerFriendNotice(item, yes) {
+    if (!item || !fbDb || !fbUser) return;
+    var me = fbUser.uid, other = item.from;
+    if (!other) return;
+    if (!yes) { fbDb.collection("friendReqs").doc(other + "_" + me).delete().catch(function () {}); return; }
+    var fid = me < other ? me + "_" + other : other + "_" + me;
+    var names = {}; names[me] = presenceName(); names[other] = String(item.fromName || "Player").slice(0, 24);
+    var b = fbDb.batch();
+    b.set(fbDb.collection("friendships").doc(fid), { members: fid.split("_"), names: names, since: Date.now() });
+    b.delete(fbDb.collection("friendReqs").doc(other + "_" + me));
+    b.commit().catch(function () {});
   }
 
   function startAlertWatch() {
@@ -831,12 +892,14 @@
     var stopCity = startInviteWatch("citysim/invites/", "city-sim", ["mid", "bestOf"]);
     var stopTour = startInviteWatch("toursim/invites/", "tour-sim", ["code"]);
     var stopMsg = startMessageWatch();
+    var stopSocial = startSocialWatch();
     presenceState.alertUnsub = function () {
       try { ref.off("child_added", onAdd); } catch (e) {}
       try { ref.off("child_removed", onRem); } catch (e) {}
       try { stopCity(); } catch (e) {}
       try { stopTour(); } catch (e) {}
       try { stopMsg(); } catch (e) {}
+      try { stopSocial(); } catch (e) {}
     };
   }
 
@@ -876,6 +939,14 @@
     };
     if (presenceState.beat) clearInterval(presenceState.beat);
     presenceState.beat = setInterval(function () { writePresence(); }, 25000);
+    if (!presenceState.visBound) {
+      presenceState.visBound = true;
+      try {
+        document.addEventListener("visibilitychange", function () {
+          if (presenceState.started && presenceState.meRef) writePresence();
+        });
+      } catch (e) {}
+    }
     startAlertWatch();
   }
 
@@ -945,14 +1016,18 @@
         var out = [];
         Object.keys(val).forEach(function (uid) {
           var sessions = val[uid] || {};
-          var pages = [], name = null;
+          var pages = [], name = null, rank = 0;
+          var RANK = { away: 1, online: 2, game: 3 };
           Object.keys(sessions).forEach(function (sid) {
             var s = sessions[sid];
             if (!s || typeof s !== "object") return;
             if (s.name) name = s.name;
-            if (s.page && pages.indexOf(s.page) < 0) pages.push(s.page);
+            var r = RANK[s.st || "online"] || 2;
+            if (r > rank) rank = r;
+            if (s.page && s.st !== "away" && pages.indexOf(s.page) < 0) pages.push(s.page);
           });
-          if (name) out.push({ uid: uid, name: name, pages: pages, me: uid === fbUser.uid });
+          var st = rank === 3 ? "game" : rank === 1 ? "away" : "online";
+          if (name) out.push({ uid: uid, name: name, pages: pages, st: st, me: uid === fbUser.uid });
         });
         out.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
         cb(out);

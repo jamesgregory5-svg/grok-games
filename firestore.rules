@@ -282,6 +282,94 @@ service cloud.firestore {
       }
     }
 
+    // ---- Social: profiles, friends, blocks ----
+    function userName(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.username;
+    }
+    function blockedBy(blocker, uid) {
+      return exists(/databases/$(database)/documents/blocks/$(blocker)/list/$(uid));
+    }
+    function pairId(a, b) {
+      return a < b ? a + "_" + b : b + "_" + a;
+    }
+
+    // Public profile card. Name must match the account; colors from the palette.
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid)
+        && noPasswordFields(request.resource.data)
+        && request.resource.data.keys().hasOnly(["name", "color", "bio", "title", "frame", "updatedAt"])
+        && request.resource.data.name == userName(uid)
+        && request.resource.data.color is string
+        && request.resource.data.color.matches("^#[0-9a-f]{6}$")
+        && (!("bio" in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 80))
+        && (!("title" in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 24))
+        && (!("frame" in request.resource.data) || (request.resource.data.frame is string && request.resource.data.frame.size() <= 16))
+        && request.resource.data.updatedAt is int;
+      allow delete: if false;
+    }
+
+    // Friend request: ID is "<from>_<to>". Sender creates; either side may delete.
+    match /friendReqs/{rid} {
+      allow read: if isAdmin() || (signedIn() && (resource == null
+        || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["from", "to", "fromName", "toName", "at"])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && rid == request.auth.uid + "_" + request.resource.data.to
+        && request.resource.data.fromName == userName(request.auth.uid)
+        && request.resource.data.toName is string
+        && request.resource.data.toName.size() <= 24
+        && request.resource.data.at is int
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
+        && !blockedBy(request.resource.data.to, request.auth.uid)
+        && !blockedBy(request.auth.uid, request.resource.data.to)
+        && !exists(/databases/$(database)/documents/friendships/$(pairId(request.auth.uid, request.resource.data.to)));
+      allow update: if false;
+      allow delete: if signedIn()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // Friendship: ID is the two UIDs sorted with "_". Created only by the
+    // player who received a request from the other one. Either may remove it.
+    match /friendships/{fid} {
+      function fMembers() {
+        return fid.split("_");
+      }
+      function fOther() {
+        return fMembers()[0] == request.auth.uid ? fMembers()[1] : fMembers()[0];
+      }
+      allow read: if isAdmin() || (signedIn() && (resource == null || request.auth.uid in resource.data.members));
+      allow create: if signedIn()
+        && fMembers().size() == 2
+        && fMembers()[0] < fMembers()[1]
+        && request.auth.uid in fMembers()
+        && request.resource.data.keys().hasOnly(["members", "names", "since"])
+        && request.resource.data.members == fMembers()
+        && request.resource.data.names is map
+        && request.resource.data.names.keys().hasOnly(fMembers())
+        && request.resource.data.since is int
+        && exists(/databases/$(database)/documents/friendReqs/$(fOther() + "_" + request.auth.uid))
+        && !blockedBy(fOther(), request.auth.uid)
+        && !blockedBy(request.auth.uid, fOther());
+      allow update: if false;
+      allow delete: if signedIn() && request.auth.uid in resource.data.members;
+    }
+
+    // Your block list. Only you can see or change it (rules check it with exists()).
+    match /blocks/{uid}/list/{other} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update: if isSelf(uid)
+        && other != uid
+        && request.resource.data.keys().hasOnly(["name", "at"])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 24
+        && request.resource.data.at is int;
+      allow delete: if isSelf(uid);
+    }
+
     // Messages: 1:1 conversations. The ID is the two UIDs sorted and joined
     // with "_", so only those two accounts can write to it. The owner account
     // (admin UID) may read and list all conversations, but never write as others.
@@ -298,6 +386,25 @@ service cloud.firestore {
       function notBlocked() {
         return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get("blocked", false) != true;
       }
+      // Group chats use IDs like "g-<random>" (no "_"), members listed in the doc.
+      function isGroup() {
+        return cid.matches("^g-[A-Za-z0-9]{12,28}$");
+      }
+      function otherUid() {
+        return cidMembers()[0] == request.auth.uid ? cidMembers()[1] : cidMembers()[0];
+      }
+      // 1:1 only: neither player has blocked the other.
+      function noBlockBetween() {
+        return !exists(/databases/$(database)/documents/blocks/$(otherUid())/list/$(request.auth.uid))
+          && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid)/list/$(otherUid()));
+      }
+      function groupNames(n, members) {
+        return n is map && n.keys().hasOnly(members) && n.size() <= 12;
+      }
+      function convMember() {
+        return inCid() || (signedIn() && isGroup()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(cid)).data.members);
+      }
       function validNames(n) {
         return n is map && n.keys().hasOnly(cidMembers())
           && (!(cidMembers()[0] in n) || (n[cidMembers()[0]] is string && n[cidMembers()[0]].size() <= 20))
@@ -305,11 +412,13 @@ service cloud.firestore {
       }
 
       // The owner (admin UID) can read every conversation, read-only.
-      allow get: if inCid() || isAdmin();
+      allow get: if inCid() || isAdmin()
+        || (signedIn() && isGroup() && resource != null && request.auth.uid in resource.data.members);
       allow list: if isAdmin() || (signedIn() && request.auth.uid in resource.data.members);
 
       allow create: if inCid()
         && notBlocked()
+        && noBlockBetween()
         && request.resource.data.keys().hasOnly(["members", "names", "createdAt"])
         && request.resource.data.members == cidMembers()
         && validNames(request.resource.data.names)
@@ -340,12 +449,74 @@ service cloud.firestore {
         && (!("lastText" in request.resource.data.diff(resource.data).affectedKeys())
             || "lastAt" in request.resource.data.diff(resource.data).affectedKeys());
 
+      // ---- Group chats ----
+      allow create: if signedIn() && isGroup()
+        && notBlocked()
+        && request.resource.data.keys().hasOnly(["members", "names", "createdAt", "group", "title", "owner"])
+        && request.resource.data.group == true
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members is list
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() >= 2
+        && request.resource.data.members.size() <= 12
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 30
+        && groupNames(request.resource.data.names, request.resource.data.members)
+        && request.resource.data.createdAt is int;
+
+      // Members: preview, own read time, own name (same shape as 1:1).
+      allow update: if signedIn() && isGroup()
+        && notBlocked()
+        && request.auth.uid in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["names", "lastText", "lastAt", "lastFrom", "readAt"])
+        && groupNames(request.resource.data.names, resource.data.members)
+        && (!("names" in request.resource.data.diff(resource.data).affectedKeys())
+            || request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid]))
+        && (!("readAt" in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.readAt is map
+                && request.resource.data.readAt.diff(resource.data.get("readAt", {})).affectedKeys().hasOnly([request.auth.uid])
+                && request.resource.data.readAt[request.auth.uid] is int))
+        && (!("lastAt" in request.resource.data.diff(resource.data).affectedKeys())
+            || (request.resource.data.lastFrom == request.auth.uid
+                && request.resource.data.lastAt is int
+                && request.resource.data.lastText is string
+                && request.resource.data.lastText.size() <= 120))
+        && (!("lastFrom" in request.resource.data.diff(resource.data).affectedKeys())
+            || request.resource.data.lastFrom == request.auth.uid)
+        && (!("lastText" in request.resource.data.diff(resource.data).affectedKeys())
+            || "lastAt" in request.resource.data.diff(resource.data).affectedKeys());
+
+      // Owner: rename, add or remove members (owner stays in).
+      allow update: if signedIn() && isGroup()
+        && notBlocked()
+        && request.auth.uid == resource.data.owner
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["members", "names", "title"])
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.members is list
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() >= 2
+        && request.resource.data.members.size() <= 12
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 30
+        && groupNames(request.resource.data.names, request.resource.data.members);
+
+      // Any non-owner member may leave (remove only themselves).
+      allow update: if signedIn() && isGroup()
+        && request.auth.uid in resource.data.members
+        && request.auth.uid != resource.data.owner
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["members", "names"])
+        && request.resource.data.members == resource.data.members.removeAll([request.auth.uid])
+        && groupNames(request.resource.data.names, request.resource.data.members);
+
       allow delete: if false;
 
       match /messages/{mid} {
-        allow read: if inCid() || isAdmin();
-        allow create: if inCid()
+        allow read: if convMember() || isAdmin();
+        allow create: if convMember()
           && notBlocked()
+          && (isGroup() || noBlockBetween())
           && exists(/databases/$(database)/documents/conversations/$(cid))
           && request.resource.data.keys().hasOnly(["from", "text", "at"])
           && request.resource.data.from == request.auth.uid

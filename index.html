@@ -353,7 +353,7 @@
        online: true = in the downloaded zip (file://), the tile opens the live
        web.app version instead, so sign-in and online features work.
        Tour Sim stays local in the zip so career saves (localStorage on file://) still show. */
-    const HUB_BUILD = "1.19.35";
+    const HUB_BUILD = "1.19.36";
     const ONLINE_BASE = "https://grok-games-hub.web.app/";
     function tileHref(g) {
       if (g.online && location.protocol === "file:") {
@@ -382,7 +382,7 @@
         id: "feed",
         title: "Link Player",
         description: "Opens SafeShare in a new tab.",
-        href: "games/feed/index.html?build=1.19.35",
+        href: "games/feed/index.html?build=1.19.36",
         accent: "linear-gradient(160deg, #2a2a2e 0%, #111 55%, #c41212 100%)",
         cta: "Open"
       },
@@ -390,9 +390,18 @@
         id: "messages",
         online: true,
         title: "Messages",
-        description: "Text other players. Plain text, one-on-one chats.",
-        href: "games/messages/index.html?build=1.19.35",
+        description: "Text other players, one-on-one or in group chats. See when they're typing and when they've read it.",
+        href: "games/messages/index.html?build=1.19.36",
         accent: "linear-gradient(160deg, #ffffff 0%, #e9edf2 50%, #9aa4b1 100%)",
+        cta: "Open"
+      },
+      {
+        id: "friends",
+        online: true,
+        title: "Friends",
+        description: "Add friends, see who's online or in a game, edit your profile and avatar, and block players.",
+        href: "games/friends/index.html?build=1.19.36",
+        accent: "linear-gradient(160deg, #e0f2fe 0%, #60a5fa 50%, #7c3aed 100%)",
         cta: "Open"
       },
       {
@@ -539,9 +548,12 @@
       onlineCount = list.length;
       var btn = document.getElementById("online-btn");
       if (btn) btn.innerHTML = '<span class="online-dot"></span>Who\'s online (' + onlineCount + ")";
+      var ST = { game: ["#7c3aed", "in a game"], online: ["#16a34a", "online"], away: ["#eab308", "away"] };
       onlineListEl.innerHTML = list.length ? list.map(function (u) {
-        return '<li><span class="online-dot"></span><b>' + escHtml(u.name) + (u.me ? " (you)" : "") +
-          '</b><span class="where">' + escHtml(u.pages.length ? "on " + u.pages.join(", ") : "") + "</span></li>";
+        var st = ST[u.st] || ST.online;
+        var where = u.st === "away" ? "away" : (u.pages.length ? "on " + u.pages.join(", ") : st[1]);
+        return '<li><span class="online-dot" style="background:' + st[0] + '"></span><a href="games/friends/index.html?u=' + encodeURIComponent(u.uid) + '&name=' + encodeURIComponent(u.name) + '" style="color:inherit;font-weight:700;text-decoration:none">' + escHtml(u.name) + (u.me ? " (you)" : "") +
+          '</a><span class="where">' + escHtml(where) + "</span></li>";
       }).join("") : '<li class="empty">Nobody else is online right now.</li>';
     }
     function startOnline() {
