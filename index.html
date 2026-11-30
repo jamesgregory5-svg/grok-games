@@ -234,6 +234,47 @@
       cursor: pointer;
     }
     .auth button[type="submit"]:hover { filter: brightness(1.15); }
+
+    .auth .notice, .launcher-notice {
+      margin: 0 0 18px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f4f4f4;
+      color: #222;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .launcher-notice {
+      width: min(1100px, 100%);
+      margin: 0 auto 18px;
+    }
+    .auth-switch {
+      margin: 14px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #444;
+    }
+    .auth-switch button {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      color: #111;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .userbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #333;
+    }
+    .userbar.hidden, .launcher-notice.hidden { display: none !important; }
     .hidden { display: none !important; }
     @media (max-height: 640px) {
       .auth h2 { font-size: 18px; }
@@ -257,14 +298,23 @@
     <section class="auth hidden" id="auth-panel">
       <h2 id="auth-title">Enter password</h2>
       <p class="lead" id="auth-lead">Enter the password once on this device. After that, the games open without asking again, even after you close the browser.</p>
+      <p class="notice" id="auth-notice">Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner.</p>
       <form id="auth-form" autocomplete="on">
-        <label>Password
-          <input id="auth-pass" name="password" type="password" autocomplete="current-password" required>
+        <label id="user-label" class="hidden">Username
+          <input id="auth-user" name="username" type="text" autocomplete="username" maxlength="20" spellcheck="false">
+        </label>
+        <label id="pass-label">Password
+          <input id="auth-pass" name="password" type="password" autocomplete="current-password">
+        </label>
+        <label id="site-label" class="hidden">Site password
+          <input id="auth-site" name="site-password" type="password" autocomplete="off">
         </label>
         <p class="error" id="auth-error" role="alert"></p>
         <button type="submit" id="auth-submit">Unlock</button>
       </form>
+      <p class="auth-switch hidden" id="auth-switch"></p>
     </section>
+    <p class="launcher-notice hidden" id="launcher-notice"></p>
     <main class="grid hidden" id="games"></main>
   </div>
   <footer>Fan-made game hub by James</footer>
@@ -358,12 +408,20 @@
     const userbar = document.getElementById("userbar");
     const titleEl = document.getElementById("auth-title");
     const leadEl = document.getElementById("auth-lead");
+    const noticeEl = document.getElementById("auth-notice");
+    const launcherNotice = document.getElementById("launcher-notice");
     const form = document.getElementById("auth-form");
+    const userLabel = document.getElementById("user-label");
+    const userInput = document.getElementById("auth-user");
     const passInput = document.getElementById("auth-pass");
+    const siteLabel = document.getElementById("site-label");
+    const siteInput = document.getElementById("auth-site");
     const errorEl = document.getElementById("auth-error");
     const submitBtn = document.getElementById("auth-submit");
+    const switchEl = document.getElementById("auth-switch");
 
     let cardsBuilt = false;
+    let authMode = "unlock";
 
     /* Tour Sim "Modern Clean" flag-in-cup mark (cream on deep green) */
     const TS_MARK = '<svg viewBox="10 0 70 108" xmlns="http://www.w3.org/2000/svg"><circle cx="36" cy="82" r="16" stroke="#F3F1EB" stroke-width="6" fill="none"/><circle cx="36" cy="82" r="7" fill="#0E3324"/><rect x="34" y="8" width="4" height="74" fill="#F3F1EB"/><circle cx="36" cy="8" r="2" fill="#F3F1EB"/><path d="M36 10L76 14.5L76 33.5L36 40Z" fill="#F3F1EB"/></svg>';
@@ -384,26 +442,75 @@
       }
     }
 
+    function setNotice() {
+      var text = (window.GrokAuth && GrokAuth.activityNotice) || "";
+      noticeEl.textContent = text;
+      launcherNotice.textContent = text;
+    }
+
+    function setMode(mode) {
+      authMode = mode;
+      errorEl.textContent = "";
+      var online = GrokAuth.usesOnlineAccounts();
+      userLabel.classList.toggle("hidden", !online);
+      siteLabel.classList.toggle("hidden", !(online && mode === "create"));
+      switchEl.classList.toggle("hidden", !online);
+      userInput.required = online;
+      passInput.required = true;
+      siteInput.required = online && mode === "create";
+      passInput.autocomplete = mode === "create" ? "new-password" : "current-password";
+      if (!online) {
+        titleEl.textContent = "Enter password";
+        leadEl.textContent = "Enter the password once on this device. After that, the games open without asking again, even after you close the browser.";
+        submitBtn.textContent = "Unlock";
+        switchEl.innerHTML = "";
+        return;
+      }
+      if (mode === "create") {
+        titleEl.textContent = "Create an account";
+        leadEl.textContent = "Pick a username and password for this site. You also need the site password to register. This device will stay linked to your account.";
+        submitBtn.textContent = "Create account";
+        switchEl.innerHTML = 'Already have an account? <button type="button" id="to-signin">Sign in</button>';
+      } else {
+        titleEl.textContent = "Sign in";
+        leadEl.textContent = "Sign in with your Grok Games username and password. This device will stay linked to your account.";
+        submitBtn.textContent = "Sign in";
+        switchEl.innerHTML = 'New here? <button type="button" id="to-create">Create an account</button>';
+      }
+    }
+
     function showLauncher() {
       panel.classList.add("hidden");
       host.classList.remove("hidden");
-      userbar.classList.add("hidden");
       buildCards();
+      var name = GrokAuth.currentUser();
+      if (GrokAuth.usesOnlineAccounts() && name) {
+        userbar.classList.remove("hidden");
+        userbar.innerHTML = "<span>Signed in as " + name + '</span><button type="button" class="signout" id="signout-btn">Sign out</button>';
+        launcherNotice.classList.remove("hidden");
+      } else {
+        userbar.classList.add("hidden");
+        userbar.innerHTML = "";
+        launcherNotice.classList.add("hidden");
+      }
     }
 
     function showAuth() {
       host.classList.add("hidden");
       userbar.classList.add("hidden");
+      userbar.innerHTML = "";
+      launcherNotice.classList.add("hidden");
       panel.classList.remove("hidden");
       errorEl.textContent = "";
       form.reset();
-      titleEl.textContent = "Enter password";
-      leadEl.textContent = "Enter the password once on this device. After that, the games open without asking again, even after you close the browser.";
-      submitBtn.textContent = "Unlock";
-      setTimeout(function () { try { passInput.focus(); } catch (e) {} }, 0);
+      setMode(GrokAuth.usesOnlineAccounts() ? "signin" : "unlock");
+      setTimeout(function () {
+        try { (GrokAuth.usesOnlineAccounts() ? userInput : passInput).focus(); } catch (e) {}
+      }, 0);
     }
 
     function render() {
+      setNotice();
       if (GrokAuth.isSignedIn()) showLauncher();
       else showAuth();
     }
@@ -411,12 +518,36 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       errorEl.textContent = "";
-      GrokAuth.enterPassword(passInput.value).then(render).catch(function (err) {
+      submitBtn.disabled = true;
+      var done = function () { submitBtn.disabled = false; };
+      var fail = function (err) {
+        done();
         errorEl.textContent = (err && err.message) ? err.message : "Something went wrong.";
-      });
+      };
+      if (!GrokAuth.usesOnlineAccounts() || authMode === "unlock") {
+        GrokAuth.enterPassword(passInput.value).then(function () { done(); render(); }).catch(fail);
+        return;
+      }
+      if (authMode === "create") {
+        GrokAuth.createAccount(userInput.value, passInput.value, siteInput.value).then(function () { done(); render(); }).catch(fail);
+        return;
+      }
+      GrokAuth.signIn(userInput.value, passInput.value).then(function () { done(); render(); }).catch(fail);
     });
 
-    render();
+    switchEl.addEventListener("click", function (ev) {
+      var id = ev.target && ev.target.id;
+      if (id === "to-create") setMode("create");
+      else if (id === "to-signin") setMode("signin");
+    });
+
+    userbar.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.id === "signout-btn") {
+        GrokAuth.signOut().then(render);
+      }
+    });
+
+    GrokAuth.whenReady().then(render);
   </script>
 </body>
 </html>

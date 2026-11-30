@@ -1032,7 +1032,11 @@
       e.preventDefault();
       var q = document.getElementById("search-input").value;
       var found = searchVideos(q);
-      if (!String(q || "").trim()) {
+      var trimmed = String(q || "").trim();
+      if (trimmed && window.GrokAuth && GrokAuth.logActivity) {
+        GrokAuth.logActivity({ type: "search", query: trimmed, at: Date.now() });
+      }
+      if (!trimmed) {
         startFeedFromEnter();
         return;
       }
@@ -1048,6 +1052,9 @@
       e.preventDefault();
       var raw = document.getElementById("paste-input").value;
       var parsed = parseYouTubeInput(raw);
+      if (String(raw || "").trim() && window.GrokAuth && GrokAuth.logActivity) {
+        GrokAuth.logActivity({ type: "paste", url: String(raw).trim(), at: Date.now() });
+      }
       if (!parsed) {
         setEntryMessage("That doesn’t look like a YouTube link. Paste a watch, youtu.be, Shorts, or embed URL.");
         return;

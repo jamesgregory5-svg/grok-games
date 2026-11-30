@@ -17,6 +17,6 @@ jobs:
         with:
           node-version: "20"
       - name: Deploy production to Firebase Hosting
-        run: npx -y firebase-tools@latest deploy --only hosting --project grok-games-hub --non-interactive
+        run: npx -y firebase-tools@latest deploy --only hosting,firestore --project grok-games-hub --non-interactive
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
