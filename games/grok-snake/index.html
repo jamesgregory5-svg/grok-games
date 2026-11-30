@@ -63,7 +63,7 @@ h1{font-size:28px;letter-spacing:.14em;margin:0 0 8px}
   function same(a,b){return a&&b&&a.x===b.x&&a.y===b.y;}
   function isReverse(a,b){return a&&b&&a.x===-b.x&&a.y===-b.y;}
 
-  let snake,dir,food,score,best=loadBest(),alive,acc,stepMs,looping,started,pendingDie,inputQ;
+  let snake,dir,food,score,best=loadBest(),alive,acc,stepMs,looping,started,pendingDie,inputQ,turnedThisCell;
   bestEl.textContent=best;
 
   function fit(){
@@ -97,6 +97,7 @@ h1{font-size:28px;letter-spacing:.14em;margin:0 0 8px}
     snake=[{x:mid-1,y:mid},{x:mid-2,y:mid},{x:mid-3,y:mid}];
     dir={x:1,y:0};
     inputQ=[];
+    turnedThisCell=false;
     score=0;alive=true;acc=0;stepMs=155;pendingDie=null;started=true;
     scoreEl.textContent="0";
     spawnFood();
@@ -140,8 +141,24 @@ h1{font-size:28px;letter-spacing:.14em;margin:0 0 8px}
   function applyQueuedDir(){
     while(inputQ.length){
       const n=inputQ.shift();
-      if(!isReverse(n,dir)&&!same(n,dir)){dir=n;return;}
+      if(!isReverse(n,dir)&&!same(n,dir)){dir=n;turnedThisCell=true;return true;}
     }
+    return false;
+  }
+
+  // If a turn arrives in the first half of a cell, apply it now at the
+  // current cell and restart the tick timer so the curve starts this frame.
+  // Only one turn per cell; later keys stay in the 2-turn buffer.
+  const EARLY_TURN=0.5;
+  function maybeTurnNow(){
+    if(!alive||!started||turnedThisCell||!inputQ.length) return false;
+    const p=stepMs>0?acc/stepMs:0;
+    if(p>=EARLY_TURN) return false;
+    if(!applyQueuedDir()) return false;
+    acc=0;
+    pendingDie=peekDie();
+    draw();
+    return true;
   }
 
   function tick(){
@@ -162,6 +179,7 @@ h1{font-size:28px;letter-spacing:.14em;margin:0 0 8px}
       spawnFood();
     }else snake.pop();
     pendingDie=null;
+    turnedThisCell=false;
     applyQueuedDir();
   }
 
@@ -365,6 +383,7 @@ h1{font-size:28px;letter-spacing:.14em;margin:0 0 8px}
     if(same(want,plannedDir())||isReverse(want,plannedDir()))return;
     if(inputQ.length>=2) inputQ[1]=want;
     else inputQ.push(want);
+    maybeTurnNow();
   }
 
   const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
@@ -396,7 +415,7 @@ h1{font-size:28px;letter-spacing:.14em;margin:0 0 8px}
 
   window.__SNAKE__={
     reset,
-    get state(){return {score,best,alive,started,len:snake&&snake.length,food:food&&{x:food.x,y:food.y},head:snake&&snake[0],dir:{x:dir.x,y:dir.y},queue:inputQ.slice(),wallsKill:true,wrap:false,stepMs,acc};},
+    get state(){return {score,best,alive,started,len:snake&&snake.length,food:food&&{x:food.x,y:food.y},head:snake&&snake[0],dir:{x:dir.x,y:dir.y},queue:inputQ.slice(),wallsKill:true,wrap:false,stepMs,acc,turnedThisCell};},
     tick,
     setDir,
     visPoints,
