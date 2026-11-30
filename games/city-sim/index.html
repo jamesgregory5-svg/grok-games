@@ -41443,11 +41443,17 @@ void main() {
     if (GA.whenReady) await GA.whenReady();
     if (!window.firebase || !GA.currentUid || !GA.currentUid()) throw new Error("signed-out");
     if (!firebase.database) await duelLoadScript("https://www.gstatic.com/firebasejs/" + (firebase.SDK_VERSION || "11.6.0") + "/firebase-database-compat.js");
-    const app = firebase.app();
-    const db = app.database(window.__CS_RTDB_URL || DUEL_DB_URL);
-    if (window.__CS_RTDB_EMU && !db._csEmu) {
-      db.useEmulator(window.__CS_RTDB_EMU.host, window.__CS_RTDB_EMU.port);
-      db._csEmu = true;
+    // Reuse the hub's existing RTDB instance. A second app.database(URL) call
+    // throws "Database initialized multiple times" if the URL form differs.
+    let db;
+    if (window.__CS_RTDB_EMU) {
+      db = firebase.app().database(window.__CS_RTDB_URL || DUEL_DB_URL);
+      if (!db._csEmu) {
+        db.useEmulator(window.__CS_RTDB_EMU.host, window.__CS_RTDB_EMU.port);
+        db._csEmu = true;
+      }
+    } else {
+      db = firebase.database();
     }
     return db;
   }

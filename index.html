@@ -353,7 +353,7 @@
        online: true = in the downloaded zip (file://), the tile opens the live
        web.app version instead, so sign-in and online features work.
        Tour Sim stays local in the zip so career saves (localStorage on file://) still show. */
-    const HUB_BUILD = "1.19.33";
+    const HUB_BUILD = "1.19.34";
     const ONLINE_BASE = "https://grok-games-hub.web.app/";
     function tileHref(g) {
       if (g.online && location.protocol === "file:") {
@@ -382,7 +382,7 @@
         id: "feed",
         title: "Link Player",
         description: "Opens SafeShare in a new tab.",
-        href: "games/feed/index.html?build=1.19.33",
+        href: "games/feed/index.html?build=1.19.34",
         accent: "linear-gradient(160deg, #2a2a2e 0%, #111 55%, #c41212 100%)",
         cta: "Open"
       },
@@ -391,7 +391,7 @@
         online: true,
         title: "Messages",
         description: "Text other players. Plain text, one-on-one chats.",
-        href: "games/messages/index.html?build=1.19.33",
+        href: "games/messages/index.html?build=1.19.34",
         accent: "linear-gradient(160deg, #ffffff 0%, #e9edf2 50%, #9aa4b1 100%)",
         cta: "Open"
       },
