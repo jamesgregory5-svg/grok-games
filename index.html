@@ -306,8 +306,8 @@
       <p class="lead" id="auth-lead">Enter the password once on this device. After that, the games open without asking again, even after you close the browser.</p>
       <p class="notice" id="auth-notice">Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner.</p>
       <form id="auth-form" autocomplete="on">
-        <label id="user-label" class="hidden">Username
-          <input id="auth-user" name="username" type="text" autocomplete="username" maxlength="20" spellcheck="false">
+        <label id="user-label" class="hidden">Your name
+          <input id="auth-user" name="username" type="text" autocomplete="username" maxlength="20" spellcheck="false" placeholder="Your name">
         </label>
         <label id="pass-label">Password
           <input id="auth-pass" name="password" type="password" autocomplete="current-password">
@@ -479,12 +479,12 @@
       }
       if (mode === "create") {
         titleEl.textContent = "Create an account";
-        leadEl.textContent = "Pick a username and password for this site. You also need the site password to register. This device will stay linked to your account.";
+        leadEl.textContent = "Enter your name and a password for this site. You also need the site password to register. This device will stay linked to your account.";
         submitBtn.textContent = "Create account";
         switchEl.innerHTML = 'Already have an account? <button type="button" id="to-signin">Sign in</button>';
       } else {
         titleEl.textContent = "Sign in";
-        leadEl.textContent = "Sign in with your Grok Games username and password. This device will stay linked to your account.";
+        leadEl.textContent = "Sign in with your name and password. This device will stay linked to your account.";
         submitBtn.textContent = "Sign in";
         switchEl.innerHTML = 'New here? <button type="button" id="to-create">Create an account</button>';
       }

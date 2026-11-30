@@ -100,10 +100,11 @@
   function validateUsername(raw) {
     var u = normalizeUsername(raw);
     if (!/^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(u)) {
-      return Promise.reject(fail(
-        "VALIDATION",
-        "Choose a username of 3–20 letters, numbers, or underscores, starting with a letter."
-      ));
+      var msg = "Use 3–20 letters, numbers, or underscores, starting with a letter. Spaces aren't allowed.";
+      if (/\s/.test(u)) {
+        msg = "Names can't have spaces. Use 3–20 letters, numbers, or underscores, starting with a letter.";
+      }
+      return Promise.reject(fail("VALIDATION", msg));
     }
     return Promise.resolve(u);
   }
@@ -224,9 +225,9 @@
       return err;
     }
     if (code === "auth/wrong-password" || code === "auth/user-not-found" || code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
-      return fail("BAD_PASSWORD", "Incorrect username or password.");
+      return fail("BAD_PASSWORD", "Incorrect name or password.");
     }
-    if (code === "auth/email-already-in-use") return fail("TAKEN", "That username is already taken.");
+    if (code === "auth/email-already-in-use") return fail("TAKEN", "That name is already taken.");
     if (code === "auth/weak-password") return fail("VALIDATION", "Choose a password of at least 6 characters.");
     if (code === "auth/too-many-requests") return fail("RATE", "Too many tries. Wait a moment and try again.");
     if (code === "auth/network-request-failed") return fail("NETWORK", "Could not reach the sign-in service. Check your connection.");
@@ -249,7 +250,7 @@
     return validateUsername(username).then(function (u) {
       uname = u;
       if (usernameLower(uname) === "james") {
-        return Promise.reject(fail("TAKEN", "That username is reserved."));
+        return Promise.reject(fail("TAKEN", "That name is reserved."));
       }
       if (linked && usernameLower(linked) !== usernameLower(uname)) {
         return Promise.reject(fail("DEVICE_LOCKED", LOCK_MESSAGE));
@@ -269,7 +270,7 @@
       return nameRef.get().then(function (snap) {
         if (snap.exists) {
           return fbUser.delete().then(function () {
-            return Promise.reject(fail("TAKEN", "That username is already taken."));
+            return Promise.reject(fail("TAKEN", "That name is already taken."));
           });
         }
         var batch = fbDb.batch();
@@ -312,7 +313,7 @@
         return tx.get(ref).then(function (snap) {
           if (!snap.exists) {
             if (usernameLower(uname) === "james" && !isAdm) {
-              throw fail("TAKEN", "That username is reserved.");
+              throw fail("TAKEN", "That name is reserved.");
             }
             var now = Date.now();
             var data = {
@@ -544,7 +545,7 @@
 
     enterPassword: function (password) {
       if (onlineMode() && backend && backend.name === "firebase") {
-        return Promise.reject(fail("VALIDATION", "Sign in with your username and password, or create an account."));
+        return Promise.reject(fail("VALIDATION", "Sign in with your name and password, or create an account."));
       }
       return checkSharedPassword(password).then(persistUnlock);
     },
