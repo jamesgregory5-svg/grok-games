@@ -527,6 +527,11 @@
       return fbUser ? fbUser.uid : null;
     },
 
+    // Same Firestore instance as sign-in (for Tour Sim online multiplayer, etc.).
+    firestore: function () {
+      return fbDb || null;
+    },
+
     linkedUsername: function () { return backend.linkedUsername(); },
 
     createAccount: function (username, password, sitePassword) {

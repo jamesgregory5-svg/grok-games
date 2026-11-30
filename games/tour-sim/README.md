@@ -1,8 +1,14 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.14.10, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.15.0, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.15.0
+
+- **Online multiplayer.** A Multiplayer button on the main menu lets a host create a room (course, front 9 / back 9 / 18, tees, difficulty) and share a 5-character join code. Everyone tees off at the same time on their own device — no waiting for turns — and a live leaderboard shows to-par, current hole, and strokes. Open or hide the board during the round; a full board appears at the end. Birdies or better from other players show as a short toast. You play under your Grok Games account name.
+- Rejoin the same code if you disconnect; the room restores your hole and score. If the host leaves a lobby, the room closes. Lobbies expire after 45 minutes, and started rounds after 4 hours. Up to 8 players. Needs the online Grok Games site (not the downloaded zip).
+- Keeps v1.14.10: a slower hole-intro flyover, Career opening on the career menu, and a putting meter that speeds up with level.
 
 ## v1.14.10
 

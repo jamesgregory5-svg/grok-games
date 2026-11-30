@@ -1,3 +1,4 @@
-firebase-debug.log
-.netlify/
 .firebase/
+.netlify/
+firebase-debug.log
+firestore-debug.log
