@@ -176,8 +176,8 @@
 
   <script>
   (function () {
-    var LIVE_URL = "https://grok-games-hub.web.app/games/feed/";
-    var LIVE_ORIGIN = "https://grok-games-hub.web.app";
+    var LIVE_URL = "https://jamesgregory5-svg.github.io/grok-games/games/feed/";
+    var LIVE_ORIGIN = "https://jamesgregory5-svg.github.io";
 
     function parseYouTubeTime(t) {
       t = String(t || "").trim();
@@ -311,7 +311,7 @@
       return loadYT().then(function () {
         if (player || !(window.YT && YT.Player)) return;
         var opts = {
-          host: "https://www.youtube-nocookie.com",
+          host: "https://www.youtube.com",
           width: "100%",
           height: "100%",
           playerVars: {
@@ -333,6 +333,12 @@
             },
             onError: function () {
               if (!watching) return;
+              /* YouTube sometimes throws a one-off error on the first load; retry once. */
+              if (current && !current.retried) {
+                current.retried = true;
+                setTimeout(function () { if (watching) startPlayback(); }, 600);
+                return;
+              }
               leave(false);
               msg.textContent = "This video can’t be played here. It may be private, unavailable, or the owner may have turned off embedding.";
             }
