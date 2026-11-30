@@ -1,8 +1,12 @@
 # Tour Sim (Grok Games hub copy)
 
-Tour Sim v1.15.1, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
+Tour Sim v1.15.2, the hub copy of the WebGL golf simulator. Play it from the Grok Games hub: https://grok-games-hub.web.app/ (open Tour Sim after unlocking the hub).
 
 This folder is part of [grok-games](https://github.com/jamesgregory5-svg/grok-games). It uses the hub password gate (`../../auth.js`) and does not have a separate password of its own.
+
+## v1.15.2
+
+- **No putting meter.** The putting power meter (the big side meter and the pace bar) is gone on the green and the fringe, in every mode including Career and multiplayer. Putting still uses the same tap / click / Space control: tap to start, tap again to stroke. Pace is shown by the aim line — it grows in feet as power fills — and a short on-screen hint. The full-swing meter is unchanged. Pin In / Pin Out and the camera behind the ball on putts stay as they were.
 
 ## v1.15.1
 
