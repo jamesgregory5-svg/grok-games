@@ -6,6 +6,20 @@
     "#111111", "#e11d48", "#f97316", "#eab308", "#16a34a", "#0d9488",
     "#0284c7", "#2563eb", "#7c3aed", "#c026d3", "#db2777", "#78716c"
   ];
+  // Season pass track: 20 tiers, 250 XP each. Cosmetic only.
+  var TIER_XP = 250;
+  var REWARDS = [
+    { tier: 1, type: "title", v: "Rookie" }, { tier: 2, type: "color", v: "#22d3ee", label: "Cyan avatar" },
+    { tier: 3, type: "frame", v: "silver", label: "Silver frame" }, { tier: 4, type: "title", v: "Regular" },
+    { tier: 5, type: "color", v: "#84cc16", label: "Lime avatar" }, { tier: 6, type: "frame", v: "neon", label: "Neon frame" },
+    { tier: 7, type: "title", v: "Grinder" }, { tier: 8, type: "color", v: "#fb7185", label: "Coral avatar" },
+    { tier: 9, type: "title", v: "Sharpshooter" }, { tier: 10, type: "frame", v: "gold", label: "Gold frame" },
+    { tier: 11, type: "color", v: "#f59e0b", label: "Amber avatar" }, { tier: 12, type: "title", v: "Duel King" },
+    { tier: 13, type: "color", v: "#34d399", label: "Mint avatar" }, { tier: 14, type: "frame", v: "fire", label: "Fire frame" },
+    { tier: 15, type: "title", v: "Ace" }, { tier: 16, type: "color", v: "#4f46e5", label: "Indigo avatar" },
+    { tier: 17, type: "title", v: "Hustler" }, { tier: 18, type: "frame", v: "rainbow", label: "Rainbow frame" },
+    { tier: 19, type: "color", v: "#1e293b", label: "Midnight avatar" }, { tier: 20, type: "title", v: "Legend", frame: "legend", label: "Legend title + frame" }
+  ];
   var db = null, me = null, myName = "";
   var profCache = {}, profWaiters = {};
   var blocked = {}, blockSubs = [], blockUnsub = null;
@@ -59,7 +73,10 @@
       ".gg-av[data-frame=gold]{box-shadow:0 0 0 2px #fff,0 0 0 4px #d4a017;}" +
       ".gg-av[data-frame=silver]{box-shadow:0 0 0 2px #fff,0 0 0 4px #9ca3af;}" +
       ".gg-av[data-frame=neon]{box-shadow:0 0 0 2px #fff,0 0 0 4px #22d3ee;}" +
-      ".gg-av[data-frame=fire]{box-shadow:0 0 0 2px #fff,0 0 0 4px #f97316;}";
+      ".gg-av[data-frame=fire]{box-shadow:0 0 0 2px #fff,0 0 0 4px #f97316,0 0 10px 3px rgba(249,115,22,.55);}" +
+      ".gg-av[data-frame=rainbow]{box-shadow:0 0 0 2px #fff,0 0 0 4px #e11d48,0 0 0 6px #f59e0b,0 0 0 8px #2563eb;}" +
+      ".gg-av[data-frame=legend]{box-shadow:0 0 0 2px #111,0 0 0 4px #d4a017,0 0 14px 4px rgba(212,160,23,.6);}" +
+      ".gg-av[data-frame=neon]{box-shadow:0 0 0 2px #fff,0 0 0 4px #22d3ee,0 0 10px 3px rgba(34,211,238,.6);}";
     document.head.appendChild(css);
   }
 
@@ -87,8 +104,8 @@
       bio: patch.bio != null ? String(patch.bio).slice(0, 80) : (cur.bio || ""),
       updatedAt: Date.now()
     };
-    if (patch.title != null ? patch.title : cur.title) data.title = String(patch.title != null ? patch.title : cur.title).slice(0, 24);
-    if (patch.frame != null ? patch.frame : cur.frame) data.frame = String(patch.frame != null ? patch.frame : cur.frame).slice(0, 16);
+    data.title = String(patch.title != null ? patch.title : (cur.title || "")).slice(0, 24);
+    data.frame = String(patch.frame != null ? patch.frame : (cur.frame || "")).slice(0, 16);
     return db.collection("profiles").doc(me).set(data).then(function () {
       profCache[me] = data;
       return data;
@@ -216,6 +233,17 @@
 
   global.GGSocial = {
     COLORS: COLORS,
+    REWARDS: REWARDS,
+    TIER_XP: TIER_XP,
+    unlocked: function (top) { return REWARDS.filter(function (r) { return r.tier * TIER_XP <= (top || 0); }); },
+    report: function (uid, name, reason, details, context) {
+      var day = GrokAuth.etDay();
+      return db.collection("reports").doc(me + "_" + uid + "_" + day).set({
+        from: me, fromName: myName, target: uid, targetName: String(name || "Player").slice(0, 24),
+        reason: reason, details: String(details || "").slice(0, 300), context: String(context || "").slice(0, 80),
+        at: Date.now(), day: day, status: "open"
+      });
+    },
     init: init,
     me: function () { return me; },
     myName: function () { return myName; },

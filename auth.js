@@ -459,6 +459,9 @@
     "feed": "Link Player",
     "messages": "Messages",
     "friends": "Friends",
+    "leaderboard": "Leaderboard",
+    "pass": "Season Pass",
+    "spectate": "Spectating",
     "casino": "Grok Casino",
     "grok-blast": "Grok Blast",
     "grok-snake": "Grok Snake",
@@ -503,10 +506,11 @@
     return name.length > 24 ? name.slice(0, 24) : name;
   }
 
+  var HUB_PAGES = { "Hub": 1, "Messages": 1, "Friends": 1, "Leaderboard": 1, "Season Pass": 1, "Spectating": 1 };
   // online = on the hub / Messages / Friends; game = in a game; away = tab hidden.
   function presenceStatus(page) {
     try { if (document.hidden) return "away"; } catch (e) {}
-    return (page === "Hub" || page === "Messages" || page === "Friends") ? "online" : "game";
+    return HUB_PAGES[page] ? "online" : "game";
   }
 
   function writePresence() {
@@ -520,7 +524,9 @@
       path: String(path || "/").slice(0, 200)
     }).catch(function () {});
     if (presenceState.pubRef) {
-      presenceState.pubRef.set({ name: presenceName(), page: page, st: presenceStatus(page) }).catch(function () {});
+      var pub = { name: presenceName(), page: page, st: presenceStatus(page) };
+      if (presenceState.watch) pub.w = presenceState.watch;
+      presenceState.pubRef.set(pub).catch(function () {});
     }
   }
 
@@ -893,6 +899,9 @@
     var stopTour = startInviteWatch("toursim/invites/", "tour-sim", ["code"]);
     var stopMsg = startMessageWatch();
     var stopSocial = startSocialWatch();
+    startAnnounceWatch();
+    startPlayXp();
+    if (!presenceState.loginXp) { presenceState.loginXp = true; awardXp(0); }
     presenceState.alertUnsub = function () {
       try { ref.off("child_added", onAdd); } catch (e) {}
       try { ref.off("child_removed", onRem); } catch (e) {}
@@ -900,6 +909,9 @@
       try { stopTour(); } catch (e) {}
       try { stopMsg(); } catch (e) {}
       try { stopSocial(); } catch (e) {}
+      if (presenceState.annOff) { try { presenceState.annOff(); } catch (e) {} presenceState.annOff = null; }
+      if (presenceState.playTimer) { clearInterval(presenceState.playTimer); presenceState.playTimer = null; }
+      presenceState.loginXp = false;
     };
   }
 
@@ -983,6 +995,149 @@
     return !!(u && u.ok);
   }
 
+  // ---- Eastern-time dates: day number, season (YYYY-MM), week (Monday) ----
+  var etFmt = null;
+  function etParts(ms) {
+    try {
+      if (!etFmt) etFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+      var p = etFmt.format(new Date(ms == null ? Date.now() : ms)).split("-");
+      return { y: +p[0], m: +p[1], d: +p[2] };
+    } catch (e) {
+      var dt = new Date((ms == null ? Date.now() : ms) - 18000000);
+      return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+    }
+  }
+  function etDay(ms) { var p = etParts(ms); return Math.round(Date.UTC(p.y, p.m - 1, p.d) / 86400000); }
+  function etSeason(ms) { var p = etParts(ms); return p.y + "-" + (p.m < 10 ? "0" : "") + p.m; }
+  function etWeek(ms) {
+    var day = etDay(ms);
+    var dow = (new Date(day * 86400000).getUTCDay() + 6) % 7; // Monday = 0
+    var mon = new Date((day - dow) * 86400000);
+    return mon.toISOString().slice(0, 10);
+  }
+
+  // ---- Season pass XP + daily streak (Firestore pass/{uid}) ----
+  var XP_CAP = 400, LOGIN_XP = 100;
+  var passQueue = Promise.resolve();
+  function awardXp(gain) {
+    gain = Math.max(0, Math.floor(gain || 0));
+    if (!fbDb || !fbUser || !fbDb.runTransaction) return Promise.resolve(null);
+    var uid = fbUser.uid;
+    passQueue = passQueue.then(function () {
+      var ref = fbDb.collection("pass").doc(uid);
+      var uref = fbDb.collection("users").doc(uid);
+      return fbDb.runTransaction(function (tx) {
+        return Promise.all([tx.get(ref), tx.get(uref)]).then(function (r) {
+          var snap = r[0], u = r[1].exists ? r[1].data() : {};
+          var name = u.username || presenceName();
+          var d = etDay(), season = etSeason(), o = snap.exists ? snap.data() : null, n;
+          if (!o) {
+            var dx = Math.min(XP_CAP, LOGIN_XP + gain);
+            n = { name: name, season: season, day: d, days: 1, n: 1, best: 1, dayXp: dx, xp: dx, top: dx, updatedAt: Date.now() };
+          } else if (d > o.day) {
+            var same = season <= o.season;
+            var streak = d === o.day + 1 ? o.n + 1 : 1;
+            var dx2 = Math.min(XP_CAP, LOGIN_XP + gain);
+            var xp = same ? o.xp + dx2 : dx2;
+            n = { name: name, season: same ? o.season : season, day: d, days: same ? o.days + 1 : 1, n: streak,
+                  best: Math.max(o.best, streak), dayXp: dx2, xp: xp, top: Math.max(o.top, xp), updatedAt: Date.now() };
+          } else {
+            var dx3 = Math.min(XP_CAP, o.dayXp + gain);
+            if (dx3 === o.dayXp && o.name === name) return o;
+            var xp3 = o.xp + (dx3 - o.dayXp);
+            n = { name: name, season: o.season, day: o.day, days: o.days, n: o.n, best: o.best, dayXp: dx3, xp: xp3, top: Math.max(o.top, xp3), updatedAt: Date.now() };
+          }
+          tx.set(ref, n);
+          return n;
+        });
+      }).then(function (n) {
+        presenceState.pass = n;
+        (presenceState.passSubs || []).forEach(function (cb) { try { cb(n); } catch (e) {} });
+        return n;
+      });
+    }).catch(function (e) { try { console.warn("pass", e && e.message); } catch (x) {} return null; });
+    return passQueue;
+  }
+  // 25 XP once per game per day after two minutes on a game page.
+  function startPlayXp() {
+    if (presenceState.playTimer) return;
+    var page = pageLabel(currentPath());
+    if (HUB_PAGES[page]) return;
+    var shown = 0, last = Date.now();
+    presenceState.playTimer = setInterval(function () {
+      var now = Date.now();
+      if (!document.hidden) shown += now - last;
+      last = now;
+      if (shown < 120000) return;
+      clearInterval(presenceState.playTimer);
+      var key = "gg-xp-" + etDay() + "-" + page;
+      try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) {}
+      awardXp(25);
+    }, 5000);
+  }
+
+  // ---- Weekly and all-time leaderboards (RTDB lb/w/<week>/<game>, lb/a/<game>) ----
+  var LB_LOW = { tour18: 1, tour9: 1 };
+  var lbPend = {}, lbTimer = {};
+  function lbWrite(path, game, s, inc) {
+    var ref = fbRtdb.ref(path + "/" + game + "/" + fbUser.uid);
+    return ref.once("value").then(function (snap) {
+      var v = snap.val();
+      var next;
+      if (inc) next = (v && v.s ? v.s : 0) + 1;
+      else if (v && typeof v.s === "number" && (LB_LOW[game] ? s >= v.s : s <= v.s)) return;
+      else next = s;
+      return ref.set({ name: presenceName(), s: next, at: firebase.database.ServerValue.TIMESTAMP });
+    }).catch(function () {});
+  }
+  function reportScore(game, s) {
+    if (!fbRtdb || !fbUser) return;
+    if (game === "duel") { lbWrite("lb/w/" + etWeek(), "duel", 1, true); return; }
+    s = Math.round(+s || 0);
+    var low = !!LB_LOW[game];
+    if (lbPend[game] == null || (low ? s < lbPend[game] : s > lbPend[game])) lbPend[game] = s;
+    clearTimeout(lbTimer[game]);
+    lbTimer[game] = setTimeout(function () {
+      var v = lbPend[game];
+      lbPend[game] = null;
+      lbWrite("lb/w/" + etWeek(), game, v, false).then(function () { return lbWrite("lb/a", game, v, false); });
+    }, 2500);
+  }
+
+  // ---- Owner announcement banner (RTDB announce) ----
+  function startAnnounceWatch() {
+    if (!fbRtdb || !fbUser || presenceState.annOff) return;
+    var ref = fbRtdb.ref("announce");
+    var h = ref.on("value", function (snap) { showAnnounce(snap.val()); }, function () {});
+    presenceState.annOff = function () { try { ref.off("value", h); } catch (e) {} };
+  }
+  function showAnnounce(a) {
+    var old = document.getElementById("gg-announce");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!a || !a.text || !a.id) return;
+    try { if (localStorage.getItem("gg-ann-dismissed") === a.id) return; } catch (e) {}
+    var mount = function () {
+      if (!document.body) return setTimeout(mount, 50);
+      if (document.getElementById("gg-announce")) return;
+      var bg = a.tone === "warn" ? "#b42318" : a.tone === "event" ? "#7c3aed" : "#111";
+      var el = document.createElement("div");
+      el.id = "gg-announce";
+      el.setAttribute("role", "status");
+      el.style.cssText = "position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483645;max-width:min(720px,calc(100% - 20px));" +
+        "background:" + bg + ";color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;" +
+        "font:600 14px/1.35 Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3);";
+      el.innerHTML = '<span style="flex:1;min-width:0;overflow-wrap:anywhere"><b style="opacity:.75;font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block">Announcement' +
+        (a.from ? " · " + escapeAlertHtml(a.from) : "") + "</b>" + escapeAlertHtml(a.text) + "</span>" +
+        '<button type="button" aria-label="Dismiss" style="border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:8px;width:30px;height:30px;font-size:16px;cursor:pointer;flex:none">×</button>';
+      el.querySelector("button").addEventListener("click", function () {
+        try { localStorage.setItem("gg-ann-dismissed", a.id); } catch (e) {}
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
+      document.body.appendChild(el);
+    };
+    mount();
+  }
+
   var GrokAuth = {
     setBackend: function (b) { backend = b; },
     getBackend: function () { return backend; },
@@ -1016,18 +1171,19 @@
         var out = [];
         Object.keys(val).forEach(function (uid) {
           var sessions = val[uid] || {};
-          var pages = [], name = null, rank = 0;
+          var pages = [], name = null, rank = 0, w = null;
           var RANK = { away: 1, online: 2, game: 3 };
           Object.keys(sessions).forEach(function (sid) {
             var s = sessions[sid];
             if (!s || typeof s !== "object") return;
             if (s.name) name = s.name;
+            if (s.w) w = s.w;
             var r = RANK[s.st || "online"] || 2;
             if (r > rank) rank = r;
             if (s.page && s.st !== "away" && pages.indexOf(s.page) < 0) pages.push(s.page);
           });
           var st = rank === 3 ? "game" : rank === 1 ? "away" : "online";
-          if (name) out.push({ uid: uid, name: name, pages: pages, st: st, me: uid === fbUser.uid });
+          if (name) out.push({ uid: uid, name: name, pages: pages, st: st, w: w, me: uid === fbUser.uid });
         });
         out.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
         cb(out);
@@ -1037,6 +1193,25 @@
 
     currentUid: function () {
       return fbUser ? fbUser.uid : null;
+    },
+
+    // Season pass XP (capped per day by the rules). Returns the pass doc.
+    awardXp: function (n) { return awardXp(n); },
+    passInfo: function () { return presenceState.pass || null; },
+    onPass: function (cb) {
+      if (!presenceState.passSubs) presenceState.passSubs = [];
+      presenceState.passSubs.push(cb);
+      if (presenceState.pass) { try { cb(presenceState.pass); } catch (e) {} }
+      return function () { presenceState.passSubs = (presenceState.passSubs || []).filter(function (f) { return f !== cb; }); };
+    },
+    // Leaderboards: game = snake | g2048 | blast | duel | tour18 | tour9.
+    reportScore: function (game, s) { try { reportScore(game, s); } catch (e) {} },
+    etDay: etDay, etSeason: etSeason, etWeek: etWeek,
+    // Live match others can watch: "cs:<matchId>" or "ts:<roomCode>", or null.
+    __showAnnounce: function (a) { showAnnounce(a); },
+    setWatch: function (w) {
+      presenceState.watch = w && /^(cs|ts):[A-Za-z0-9_-]{1,36}$/.test(w) ? w : null;
+      if (presenceState.started) writePresence();
     },
 
     // Same Firestore instance as sign-in (for Tour Sim online multiplayer, etc.).

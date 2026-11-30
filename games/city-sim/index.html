@@ -40807,6 +40807,10 @@ void main() {
     const L = duelLobby;
     if (!L || !NET || NET._recorded) return;
     NET._recorded = true;
+    if (won && window.GrokAuth) {
+      try { GrokAuth.reportScore && GrokAuth.reportScore("duel"); } catch (e) {}
+      try { GrokAuth.awardXp && GrokAuth.awardXp(50); } catch (e) {}
+    }
     L.db.ref("citysim/records/" + L.uid).transaction((cur) => {
       cur = cur || { w: 0, l: 0 };
       return { name: L.name, w: (cur.w || 0) + (won ? 1 : 0), l: (cur.l || 0) + (won ? 0 : 1), at: firebase.database.ServerValue.TIMESTAMP };
@@ -41666,6 +41670,7 @@ void main() {
         } catch (e) {
         }
         L.setState("lobby");
+        try { window.GrokAuth && GrokAuth.setWatch && GrokAuth.setWatch(null); } catch (e) {}
       },
       step(dt, now) {
         const p = player;
@@ -41785,6 +41790,7 @@ void main() {
       }
     };
     L.setState("duel");
+    try { window.GrokAuth && GrokAuth.setWatch && GrokAuth.setWatch("cs:" + mid); } catch (e) {}
     const t0 = Date.now() - 5e3;
     base.child("st/" + oppUid).on("value", (s) => {
       const v = s.val();

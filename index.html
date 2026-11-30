@@ -353,7 +353,7 @@
        online: true = in the downloaded zip (file://), the tile opens the live
        web.app version instead, so sign-in and online features work.
        Tour Sim stays local in the zip so career saves (localStorage on file://) still show. */
-    const HUB_BUILD = "1.19.36";
+    const HUB_BUILD = "1.19.37";
     const ONLINE_BASE = "https://grok-games-hub.web.app/";
     function tileHref(g) {
       if (g.online && location.protocol === "file:") {
@@ -382,7 +382,7 @@
         id: "feed",
         title: "Link Player",
         description: "Opens SafeShare in a new tab.",
-        href: "games/feed/index.html?build=1.19.36",
+        href: "games/feed/index.html?build=1.19.37",
         accent: "linear-gradient(160deg, #2a2a2e 0%, #111 55%, #c41212 100%)",
         cta: "Open"
       },
@@ -391,7 +391,7 @@
         online: true,
         title: "Messages",
         description: "Text other players, one-on-one or in group chats. See when they're typing and when they've read it.",
-        href: "games/messages/index.html?build=1.19.36",
+        href: "games/messages/index.html?build=1.19.37",
         accent: "linear-gradient(160deg, #ffffff 0%, #e9edf2 50%, #9aa4b1 100%)",
         cta: "Open"
       },
@@ -400,8 +400,26 @@
         online: true,
         title: "Friends",
         description: "Add friends, see who's online or in a game, edit your profile and avatar, and block players.",
-        href: "games/friends/index.html?build=1.19.36",
+        href: "games/friends/index.html?build=1.19.37",
         accent: "linear-gradient(160deg, #e0f2fe 0%, #60a5fa 50%, #7c3aed 100%)",
+        cta: "Open"
+      },
+      {
+        id: "leaderboard",
+        online: true,
+        title: "Leaderboard",
+        description: "Top players in every game — this week (resets Monday) and all time. Duel wins, Tour Sim rounds, Snake, 2048, Blast, XP and streaks.",
+        href: "games/leaderboard/index.html?build=1.19.37",
+        accent: "linear-gradient(160deg, #fff7d6 0%, #f5b700 50%, #7a4b00 100%)",
+        cta: "Open"
+      },
+      {
+        id: "pass",
+        online: true,
+        title: "Season Pass",
+        description: "Free monthly pass. Earn XP by logging in and playing to unlock avatar colors, frames and titles.",
+        href: "games/pass/index.html?build=1.19.37",
+        accent: "linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #db2777 100%)",
         cta: "Open"
       },
       {
@@ -552,8 +570,9 @@
       onlineListEl.innerHTML = list.length ? list.map(function (u) {
         var st = ST[u.st] || ST.online;
         var where = u.st === "away" ? "away" : (u.pages.length ? "on " + u.pages.join(", ") : st[1]);
+        var watch = u.w && !u.me ? ' <a href="games/spectate/index.html?w=' + encodeURIComponent(u.w) + '&name=' + encodeURIComponent(u.name) + '" style="font-size:12px;font-weight:700;color:#7c3aed">Watch</a>' : "";
         return '<li><span class="online-dot" style="background:' + st[0] + '"></span><a href="games/friends/index.html?u=' + encodeURIComponent(u.uid) + '&name=' + encodeURIComponent(u.name) + '" style="color:inherit;font-weight:700;text-decoration:none">' + escHtml(u.name) + (u.me ? " (you)" : "") +
-          '</a><span class="where">' + escHtml(where) + "</span></li>";
+          '</a><span class="where">' + escHtml(where) + "</span>" + watch + "</li>";
       }).join("") : '<li class="empty">Nobody else is online right now.</li>';
     }
     function startOnline() {
@@ -575,9 +594,16 @@
       if (GrokAuth.usesOnlineAccounts() && name) {
         userbar.classList.remove("hidden");
         userbar.innerHTML = '<button type="button" class="online-btn" id="online-btn" aria-controls="online-panel"><span class="online-dot"></span>Who\'s online (' + onlineCount + ')</button>' +
+          '<a class="online-btn" id="pass-chip" href="games/pass/index.html" style="text-decoration:none;color:inherit">Season Pass</a>' +
           "<span>Signed in as " + escHtml(name) + '</span><button type="button" class="signout" id="signout-btn">Sign out</button>';
         launcherNotice.classList.remove("hidden");
         startOnline();
+        if (GrokAuth.onPass) GrokAuth.onPass(function (p) {
+          var chip = document.getElementById("pass-chip");
+          if (!chip || !p) return;
+          var xp = p.season === GrokAuth.etSeason() ? p.xp : 0;
+          chip.textContent = "Tier " + Math.min(20, Math.floor(xp / 250)) + " · " + (p.n || 0) + "-day streak";
+        });
       } else {
         userbar.classList.add("hidden");
         userbar.innerHTML = "";

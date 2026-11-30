@@ -104,6 +104,7 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
     </div>
     <div class="prof"><span id="edit-av"></span><div class="pname" id="edit-name"></div></div>
     <div class="field"><label>Avatar color</label><div class="swatches" id="swatches"></div></div>
+    <div class="note">Earn more avatar colors, frames and titles in the <a href="../pass/index.html">Season Pass</a>.</div>
     <div class="field"><label for="bio">Bio</label><textarea id="bio" maxlength="80" placeholder="Say something about yourself (80 characters)"></textarea></div>
     <div class="msg" id="edit-msg"></div>
   </section>
@@ -153,6 +154,7 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
         var s = st(f.uid);
         return row(f.uid, f.name, s.text,
           '<a class="btn" href="' + esc(msgUrl(f.uid, f.name)) + '" data-stop>Message</a>' +
+          (online[f.uid] && online[f.uid].w ? '<a class="btn primary" href="../spectate/index.html?w=' + encodeURIComponent(online[f.uid].w) + '&name=' + encodeURIComponent(f.name) + '" data-stop>Watch</a>' : "") +
           (s.st !== "offline" ? '<a class="btn" href="' + esc(gameUrl("city-sim", "challenge=" + encodeURIComponent(f.uid) + "&cname=" + encodeURIComponent(f.name))) + '" data-stop>Duel</a>' : ""), s.st);
       }).join("") : '<div class="empty">No friends yet.<br>Go to <b>Find players</b> to send a friend request.</div>';
     } else if (tab === "requests") {
@@ -242,7 +244,9 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
     h += '<a class="btn" href="' + esc(msgUrl(uid, name)) + '">Message</a>';
     h += '<a class="btn" href="' + esc(gameUrl("city-sim", "challenge=" + encodeURIComponent(uid) + "&cname=" + encodeURIComponent(name))) + '">City Sim duel</a>';
     h += '<a class="btn" href="' + esc(gameUrl("tour-sim", "invite=" + encodeURIComponent(uid) + "&iname=" + encodeURIComponent(name))) + '">Tour Sim invite</a>';
+    if (online[uid] && online[uid].w) h += '<a class="btn primary" href="../spectate/index.html?w=' + encodeURIComponent(online[uid].w) + '&name=' + encodeURIComponent(name) + '">Watch their match</a>';
     h += '<button class="btn danger" data-blk="' + esc(uid) + '" data-name="' + esc(name) + '" type="button">Block</button>';
+    h += '<button class="btn danger" id="rep-open" type="button">Report</button>';
     box.innerHTML = h;
   }
 
@@ -258,7 +262,9 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
   }
   function paintEdit() {
     $("edit-av").innerHTML = '<span class="gg-av" style="width:88px;height:88px;font-size:35px;background:' + esc(editColor) + '">' + esc(S.myName().charAt(0).toUpperCase()) + '</span>';
-    $("swatches").innerHTML = S.COLORS.map(function (c) {
+    var top = (GrokAuth.passInfo && GrokAuth.passInfo() || {}).top || 0;
+    var extra = S.unlocked(top).filter(function (r) { return r.type === "color"; }).map(function (r) { return r.v; });
+    $("swatches").innerHTML = S.COLORS.concat(extra).map(function (c) {
       return '<button class="sw' + (c === editColor ? " on" : "") + '" type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>';
     }).join("");
   }
@@ -290,6 +296,23 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
       return act(S.block(g("data-blk"), g("data-name")), "Blocked.");
     }
     if (t.id === "p-edit") return openEdit();
+    if (t.id === "rep-open") {
+      var pm = $("prof-msg");
+      pm.classList.remove("err");
+      pm.innerHTML = '<div style="text-align:left;max-width:420px;margin:0 auto;color:#111"><b>Report ' + esc($("prof-h").textContent) + ' to the site owner</b>' +
+        '<select id="rep-reason" style="display:block;width:100%;height:38px;margin:8px 0;border:1px solid #e6e6e6;border-radius:8px;padding:0 8px">' +
+        '<option value="mean">Being mean or bullying</option><option value="spam">Spam</option><option value="cheating">Cheating</option><option value="inappropriate">Inappropriate name or messages</option><option value="other">Something else</option></select>' +
+        '<textarea id="rep-details" maxlength="300" placeholder="What happened? (optional)" style="width:100%;height:70px;border:1px solid #e6e6e6;border-radius:8px;padding:8px;resize:none"></textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" id="rep-send" type="button">Send report</button><button class="btn" id="rep-cancel" type="button">Cancel</button></div></div>';
+      return;
+    }
+    if (t.id === "rep-cancel") { $("prof-msg").innerHTML = ""; return; }
+    if (t.id === "rep-send") {
+      t.disabled = true;
+      return S.report(profUid, $("prof-h").textContent, $("rep-reason").value, $("rep-details").value.replace(/[\u0000-\u001F\u007F]/g, " ").trim(), "profile")
+        .then(function () { flash("prof-msg", "Report sent. The site owner will look at it."); })
+        .catch(function (e) { flash("prof-msg", e && e.code === "permission-denied" ? "You already reported this player today." : "Could not send the report.", true); });
+    }
     if (g("data-prof") && t.classList.contains("row")) return openProfile(g("data-prof"), g("data-name"));
   });
   $("swatches").addEventListener("click", function (ev) { var b = ev.target.closest("[data-c]"); if (b) { editColor = b.getAttribute("data-c"); paintEdit(); } });

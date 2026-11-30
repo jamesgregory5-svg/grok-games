@@ -48,6 +48,14 @@ The wordmark uses [Inter Tight](https://github.com/googlefonts/inter-tight) (SIL
 
 Auth lives in `auth.js`. On the live HTTPS site it uses Firebase Authentication for per-user accounts: the first visit creates a unique name and password, later visits sign in, and a device lock keeps an account on one device. There is no shared site password. On `file://` the launcher is not password-gated (game pages already skip the online session check). Account passwords are never written to the repo, to Firestore, or to the activity log. After a correct sign-in, a persistent session token (not the password) is stored in `localStorage`.
 
+## Leaderboards, Season Pass, reports and spectating (v1.19.37)
+
+- **Leaderboard** (`games/leaderboard/`): this week (resets Monday 12:00 AM ET) and all time for City Sim duel wins, Tour Sim 18/9-hole rounds, Snake, 2048, Blast, Season XP and login streaks. Scores live in RTDB `lb/w/<week>` and `lb/a`; rules only let a score go up (or down for golf), cap values, and limit duel wins to +1 every 30 s.
+- **Season Pass** (`games/pass/`): free, monthly (ET), 20 tiers of 250 XP. Cosmetic only — avatar colors, frames and titles. No coins. XP: daily login +100, 2 minutes in a game +25 (each game once a day), online City Sim duel win +50, finished online Tour Sim round +50; 400 XP a day max (enforced by Firestore rules on `pass/{uid}`). Rules also stop anyone from equipping a reward they have not unlocked. Login streak and best streak are on the same doc.
+- **Report a player**: Report button on a profile writes `reports/{from_target_day}`; only the admin can read them, on the boss site's **Reports** tab (resolve / dismiss / reopen).
+- **Announcements**: the boss site's **Announcement** tab sets RTDB `announce`; every signed-in page shows it as a banner that can be closed.
+- **Spectate** (`games/spectate/?w=cs:<match>` or `ts:<room>`): Watch buttons in Friends and Who's online. City Sim duels show a live top-down map (positions, HP, weapon, round score); Tour Sim online rounds show a live leaderboard and hole-by-hole feed.
+
 ## Friends, profiles and group chats (v1.19.36)
 
 - **Friends** (`games/friends/`): find players by name, send / accept / decline / cancel friend requests, remove friends, and block or unblock players. Friend requests also pop up on any hub page with Accept / Later.
