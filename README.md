@@ -50,10 +50,11 @@ The wordmark uses [Inter Tight](https://github.com/googlefonts/inter-tight) (SIL
 
 Auth lives in `auth.js`. On the live HTTPS site it uses Firebase Authentication for per-user accounts: the first visit creates a unique name and password, later visits sign in, and a device lock keeps an account on one device. There is no shared site password. On `file://` the launcher is not password-gated (game pages already skip the online session check). Account passwords are never written to the repo, to Firestore, or to the activity log. After a correct sign-in, a persistent session token (not the password) is stored in `localStorage`.
 
-## Sign in on a new device always works (v1.19.47)
+## Sign in on a new device always works (v1.19.47, v1.19.48)
 
 - A correct username and password now always signs in, on any device. Signing in on a new device takes the account over: the new device is saved to your account, and the old device notices and signs out with a short "Signed in on another device" note on the hub. The "That account is already in use on another device" and "This device is already linked to another account" sign-in blocks are gone. The Firestore rules let you update your own device ID.
 - The site now has a favicon (no more missing-icon request).
+- v1.19.48 fixes v1.19.47 signing the new device itself out right after it signed in.
 
 ## Sign in once, City Sim hitch fixes (v1.19.46)
 

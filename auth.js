@@ -384,8 +384,10 @@
     });
   };
 
+  var signInBusy = false;
   FirebaseBackend.prototype.signIn = function (username, password) {
     var uname;
+    signInBusy = true;
     var device = getDeviceId();
     var linked = getLinkedUsername();
     return validateUsername(username).then(function (u) {
@@ -431,6 +433,7 @@
         });
       });
     }).then(function (data) {
+      signInBusy = false;
       var finalName = data.username || uname;
       if (!isAdminUser()) setLinkedUsername(finalName);
       startBlockedWatch();
@@ -444,6 +447,7 @@
       }
       return out;
     }).catch(function (err) {
+      signInBusy = false;
       if (fbAuth && fbAuth.currentUser && (err.code === "ACCOUNT_LOCKED" || err.code === "DEVICE_LOCKED" || err.code === "BLOCKED")) {
         return fbAuth.signOut().then(function () {
           fbUser = null;
@@ -513,7 +517,8 @@
     blockedUnsub = fbDb.collection("users").doc(fbUser.uid).onSnapshot(function (snap) {
       var data = snap.exists ? (snap.data() || {}) : {};
       if (data.blocked) { applyBlocked(); return; }
-      if (!snap.metadata.hasPendingWrites && data.deviceId && !isAdminUser() && data.deviceId !== getDeviceId()) applyTakenOver();
+      // (ignored while this device's own sign-in is still writing its deviceId)
+      if (!signInBusy && !snap.metadata.hasPendingWrites && data.deviceId && !isAdminUser() && data.deviceId !== getDeviceId()) applyTakenOver();
     }, function () {});
   }
 
