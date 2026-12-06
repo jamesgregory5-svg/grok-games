@@ -556,6 +556,38 @@
     setSession(null);
   }
 
+  // The sign-in gate lives only on the hub (site entry). Game pages reuse the Firebase
+  // session (same origin, LOCAL persistence) and never show or force the gate when one exists.
+  var sdkDown = false;
+  function onHubPage() {
+    try {
+      var a = new URL(launcherUrl(), location.href).pathname.replace(/index\.html$/, "");
+      var b = location.pathname.replace(/index\.html$/, "");
+      return a === b;
+    } catch (e) { return true; }
+  }
+  function gateUrl() {
+    var url = launcherUrl();
+    if (location.protocol === "file:") return url;
+    try {
+      var back = location.pathname + location.search + location.hash;
+      return url + (url.indexOf("?") >= 0 ? "&" : "?") + "return=" + encodeURIComponent(back);
+    } catch (e) { return url; }
+  }
+  // keep a game-page session alive from the Firebase user when the profile read fails or is slow
+  function keepGameSession(user) {
+    var u = getUnlock();
+    if (u && u.uid && u.uid !== user.uid) u = null;
+    persistUnlock({
+      username: (u && u.username) || getLinkedUsername() || String(user.email || "player").split("@")[0],
+      uid: user.uid,
+      firstName: u && u.firstName,
+      lastInitial: u && u.lastInitial,
+      displayName: (u && u.displayName) || getLinkedUsername() || "player",
+      profileComplete: true,
+      at: Date.now()
+    });
+  }
   function launcherUrl() {
     var scripts = document.getElementsByTagName("script");
     for (var i = 0; i < scripts.length; i++) {
@@ -1157,7 +1189,10 @@
   }
 
   function isUnlocked() {
-    if (onlineMode()) return !!(fbUser && getUnlock() && getUnlock().ok);
+    if (onlineMode()) {
+      if (!fbUser && sdkDown && !onHubPage()) return !!(getUnlock() && getUnlock().ok);
+      return !!(fbUser && getUnlock() && getUnlock().ok);
+    }
     var u = getUnlock();
     return !!(u && u.ok);
   }
@@ -1487,7 +1522,7 @@
           startPresence();
           return true;
         }
-        try { location.replace(launcherUrl()); } catch (e) { location.href = launcherUrl(); }
+        try { location.replace(gateUrl()); } catch (e) { location.href = gateUrl(); }
         return false;
       }
       try { document.documentElement.style.visibility = "hidden"; } catch (e) {}
@@ -1502,7 +1537,7 @@
           startBlockedWatch();
           startPresence();
         } else {
-          try { location.replace(launcherUrl()); } catch (e) { location.href = launcherUrl(); }
+          try { location.replace(gateUrl()); } catch (e) { location.href = gateUrl(); }
         }
       });
       return false;
@@ -1553,7 +1588,29 @@
             resolve();
             return;
           }
+          var hub = onHubPage();
+          var cachedU = getUnlock();
+          var settled = false;
+          var userNow = fbUser;
+          var fallback = function () {
+            if (settled) return;
+            settled = true;
+            if (!hub || (cachedU && cachedU.uid === userNow.uid && cachedU.profile)) {
+              profileNeeded = false;
+              keepGameSession(userNow);
+              startBlockedWatch();
+              startPresence();
+            } else {
+              profileNeeded = true;
+              clearUnlock();
+            }
+            resolve();
+          };
+          var slow = setTimeout(fallback, 8000);
           fbDb.collection("users").doc(fbUser.uid).get().then(function (snap) {
+            clearTimeout(slow);
+            if (settled) return;
+            settled = true;
             var data = snap.data() || {};
             if (data.blocked) {
               accountBlocked = true;
@@ -1576,6 +1633,12 @@
               });
               startBlockedWatch();
               startPresence();
+            } else if (!hub) {
+              // finishing the profile is asked for on the hub; never gate a game page
+              profileNeeded = false;
+              keepGameSession(userNow);
+              startBlockedWatch();
+              startPresence();
             } else {
               // Existing session without the new-style profile must finish sign-up.
               profileNeeded = true;
@@ -1583,9 +1646,8 @@
             }
             resolve();
           }).catch(function () {
-            profileNeeded = true;
-            clearUnlock();
-            resolve();
+            clearTimeout(slow);
+            fallback();
           });
         });
       });
@@ -1597,8 +1659,10 @@
         return;
       }
       backend = LocalBackend;
-      // Do not keep an old unlock as a signed-in HTTPS session without Firebase.
-      if (getUnlock() && getUnlock().ok && !fbUser) clearUnlock();
+      sdkDown = true;
+      // On the hub, do not keep an old unlock as a signed-in HTTPS session without Firebase.
+      // A game page keeps playing on the cached session instead of bouncing to the gate.
+      if (onHubPage() && getUnlock() && getUnlock().ok && !fbUser) clearUnlock();
       markReady();
     });
   }
