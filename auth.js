@@ -390,9 +390,7 @@
     var linked = getLinkedUsername();
     return validateUsername(username).then(function (u) {
       uname = u;
-      if (linked && usernameLower(linked) !== usernameLower(uname)) {
-        return Promise.reject(fail("DEVICE_LOCKED", LOCK_MESSAGE));
-      }
+      // a correct username + password always signs in here (this device is re-linked below)
       if (!password) return Promise.reject(fail("VALIDATION", "Enter the password."));
       return fbAuth.signInWithEmailAndPassword(accountEmail(uname), password);
     }).then(function (cred) {
@@ -421,11 +419,10 @@
           if (data.blocked) {
             throw fail("BLOCKED", "This account has been blocked by the site owner.");
           }
-          if (!isAdm && data.deviceId && data.deviceId !== device) {
-            throw fail("ACCOUNT_LOCKED", ACCOUNT_LOCK_MESSAGE);
-          }
+          // signing in on a new device takes the account over; the old device sees the
+          // new deviceId (startBlockedWatch) and signs itself out
           var patch = { lastSeen: Date.now(), lastPath: currentPath() };
-          if (!isAdm && !data.deviceId) patch.deviceId = device;
+          if (!isAdm && data.deviceId !== device) patch.deviceId = device;
           tx.update(ref, patch);
           data.lastSeen = patch.lastSeen;
           data.lastPath = patch.lastPath;
@@ -494,12 +491,29 @@
     }).then(go);
   }
 
+  // another device signed in to this account: sign out here with a gentle notice
+  function applyTakenOver() {
+    if (applyTakenOver._busy) return;
+    applyTakenOver._busy = true;
+    var cleared = stopPresence();
+    stopBlockedWatch();
+    clearUnlock();
+    Promise.resolve(cleared).then(function () {
+      fbUser = null;
+      if (fbAuth) return fbAuth.signOut().catch(function () {});
+    }).then(function () {
+      if (!onlineMode()) return;
+      var url = launcherUrl() + (launcherUrl().indexOf("?") >= 0 ? "&" : "?") + "elsewhere=1";
+      try { location.replace(url); } catch (e) { location.href = url; }
+    });
+  }
   function startBlockedWatch() {
     stopBlockedWatch();
     if (!fbUser || !fbDb) return;
     blockedUnsub = fbDb.collection("users").doc(fbUser.uid).onSnapshot(function (snap) {
       var data = snap.exists ? (snap.data() || {}) : {};
-      if (data.blocked) applyBlocked();
+      if (data.blocked) { applyBlocked(); return; }
+      if (!snap.metadata.hasPendingWrites && data.deviceId && !isAdminUser() && data.deviceId !== getDeviceId()) applyTakenOver();
     }, function () {});
   }
 
