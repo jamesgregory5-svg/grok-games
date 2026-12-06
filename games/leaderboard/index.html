@@ -59,6 +59,8 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
   var S = window.GGSocial, $ = function (id) { return document.getElementById(id); }, esc = S.esc;
   var BOARDS = [
     { id: "duel", name: "City Sim duels", unit: "wins", week: "lb:duel", all: "records" },
+    { id: "ffa", name: "City Sim free-for-all", unit: "wins", week: "lb:ffa", all: "lb:ffa" },
+    { id: "tvt", name: "City Sim 2v2", unit: "wins", week: "lb:tvt", all: "lb:tvt" },
     { id: "xp", name: "Season XP", unit: "XP", week: "season", all: "top" },
     { id: "streak", name: "Login streak", unit: "days", week: "streak", all: "best" },
     { id: "tour18", name: "Tour Sim 18 holes", unit: "", low: true, week: "lb:tour18", all: "lb:tour18" },
@@ -106,6 +108,8 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
     $("reset").textContent = span === "w" ? nextReset() : "Best ever";
     var notes = {
       duel: "Online City Sim duel wins.",
+      ffa: "Online City Sim free-for-all match wins (up to 6 players).",
+      tvt: "Online City Sim 2v2 match wins.",
       xp: span === "w" ? "XP earned this season (" + GrokAuth.etSeason() + ")." : "Highest season XP ever reached.",
       streak: span === "w" ? "Current daily login streaks." : "Longest daily login streak ever.",
       tour18: "Best finished online round, to par.", tour9: "Best finished online round, to par.",

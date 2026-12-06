@@ -149,6 +149,163 @@
             ".validate": false
           }
         }
+      },
+      "ffa": {
+        "$mid": {
+          ".read": "auth != null && data.child('players/' + auth.uid).exists()",
+          ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('host').val() === auth.uid || (data.child('players/' + auth.uid).exists() && data.child('status').val() === 'done'))))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['host', 'players', 'bestOf', 'seed', 'createdAt', 'status']) && (data.exists() || newData.child('status').val() === 'lobby'))",
+          "host": {
+            ".read": "auth != null",
+            ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+          },
+          "bestOf": {
+            ".read": "auth != null",
+            ".validate": "(newData.val() === 1 || newData.val() === 3 || newData.val() === 5) && (!data.exists() || newData.val() === data.val())"
+          },
+          "seed": {
+            ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+          },
+          "status": {
+            ".read": "auth != null",
+            ".write": "auth != null && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists() && ((data.val() === 'lobby' && newData.val() === 'playing' && root.child('citysim/ffa/' + $mid + '/host').val() === auth.uid) || newData.val() === 'done')",
+            ".validate": "newData.val() === 'lobby' || newData.val() === 'playing' || newData.val() === 'done'"
+          },
+          "players": {
+            ".read": "auth != null",
+            "$p": {
+              ".write": "auth != null && auth.uid === $p && (root.child('citysim/ffa/' + $mid + '/status').val() === 'lobby' || !root.child('citysim/ffa/' + $mid).exists()) && (!data.exists() || !newData.exists())",
+              ".validate": "newData.hasChildren(['name', 'seat']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('seat').isString() && newData.child('seat').val().matches(/^s[0-5]$/) && newData.parent().parent().child('seat/' + newData.child('seat').val()).val() === $p",
+              "name": {
+                ".validate": true
+              },
+              "seat": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "seat": {
+            ".read": "auth != null",
+            "$s": {
+              ".write": "auth != null && (root.child('citysim/ffa/' + $mid + '/status').val() === 'lobby' || !root.child('citysim/ffa/' + $mid).exists()) && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+              ".validate": "$s.matches(/^s[0-5]$/) && newData.isString() && (newData.val() === auth.uid || newData.val() === data.val()) && newData.parent().parent().child('players/' + newData.val() + '/seat').val() === $s"
+            }
+          },
+          "st": {
+            ".read": "auth != null",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists()",
+              ".validate": "newData.hasChildren(['x', 'z'])"
+            }
+          },
+          "ev": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists()"
+            }
+          },
+          "ready": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists()",
+              ".validate": "newData.hasChildren(['n', 'c']) && newData.child('n').isNumber() && newData.child('c').isString() && newData.child('c').val().length <= 12"
+            }
+          },
+          "round": {
+            ".read": "auth != null",
+            ".write": "auth != null && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists()",
+            ".validate": "newData.hasChildren(['n', 'at']) && newData.child('n').isNumber() && ((!data.exists() && newData.child('n').val() === 1) || (data.exists() && newData.child('n').val() === data.child('n').val() + 1))"
+          },
+          "out": {
+            ".read": "auth != null",
+            "$n": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists()",
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              }
+            }
+          },
+          "results": {
+            ".read": "auth != null",
+            "$n": {
+              ".write": "auth != null && !data.exists() && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists()",
+              ".validate": "newData.isString() && (newData.val() === 'none' || root.child('citysim/ffa/' + $mid + '/players/' + newData.val()).exists())"
+            }
+          },
+          "left": {
+            ".read": "auth != null",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('citysim/ffa/' + $mid + '/players/' + auth.uid).exists()",
+              ".validate": "newData.isBoolean()"
+            }
+          },
+          "kind": {
+            ".validate": "!newData.exists() || newData.val() === 'ffa' || newData.val() === 'tvt'"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "ffaOpen": {
+        ".read": "auth != null",
+        "$mid": {
+          ".write": "auth != null && ((!data.exists() && newData.child('host').val() === auth.uid) || data.child('host').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.hasChildren(['host', 'name', 'n', 'at']) && newData.child('host').val() === auth.uid && root.child('citysim/ffa/' + $mid + '/host').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('n').isNumber() && newData.child('n').val() >= 1 && newData.child('n').val() <= 6 && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000)",
+          "host": {
+            ".validate": true
+          },
+          "name": {
+            ".validate": true
+          },
+          "n": {
+            ".validate": true
+          },
+          "at": {
+            ".validate": true
+          },
+          "kind": {
+            ".validate": "!newData.exists() || newData.val() === 'ffa' || newData.val() === 'tvt'"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "ffaInv": {
+        "$to": {
+          ".read": "auth != null && auth.uid === $to",
+          "$from": {
+            ".read": "auth != null && (auth.uid === $from || auth.uid === $to)",
+            ".write": "auth != null && (auth.uid === $from || (auth.uid === $to && data.exists() && (!newData.exists() || (newData.child('from').val() === data.child('from').val() && newData.child('mid').val() === data.child('mid').val() && newData.child('fromName').val() === data.child('fromName').val() && newData.child('at').val() === data.child('at').val()))))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['from', 'fromName', 'mid', 'at', 'status']) && newData.child('from').val() === $from && $from !== $to && root.child('citysim/ffa/' + newData.child('mid').val() + '/players/' + $from).exists())",
+            "from": {
+              ".validate": "newData.isString()"
+            },
+            "fromName": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "mid": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "at": {
+              ".validate": "newData.isNumber()"
+            },
+            "status": {
+              ".validate": "newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'declined'"
+            },
+            "kind": {
+              ".validate": "!newData.exists() || newData.val() === 'ffa' || newData.val() === 'tvt'"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
       }
     },
     "toursim": {
@@ -223,7 +380,7 @@
             ".validate": "newData.val() === 'online' || newData.val() === 'game' || newData.val() === 'away'"
           },
           "w": {
-            ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^(cs|ts):[A-Za-z0-9_-]{1,36}$/)"
+            ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/^(cs|ts|cf):[A-Za-z0-9_-]{1,36}$/)"
           }
         }
       }
@@ -412,8 +569,50 @@
               }
             }
           },
+          "ffa": {
+            ".indexOn": [
+              "s"
+            ],
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.hasChildren(['name', 's', 'at']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('s').isNumber() && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000 && newData.child('at').val() >= now - 60000 && ((!data.exists() && newData.child('s').val() === 1) || (data.exists() && newData.child('s').val() === data.child('s').val() + 1 && now - data.child('at').val() >= 30000))",
+              "name": {
+                ".validate": true
+              },
+              "s": {
+                ".validate": true
+              },
+              "at": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
           "$other": {
             ".validate": false
+          },
+          "tvt": {
+            ".indexOn": [
+              "s"
+            ],
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.hasChildren(['name', 's', 'at']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('s').isNumber() && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000 && newData.child('at').val() >= now - 60000 && ((!data.exists() && newData.child('s').val() === 1) || (data.exists() && newData.child('s').val() === data.child('s').val() + 1 && now - data.child('at').val() >= 30000))",
+              "name": {
+                ".validate": true
+              },
+              "s": {
+                ".validate": true
+              },
+              "at": {
+                ".validate": true
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         }
       },
@@ -544,8 +743,50 @@
             }
           }
         },
+        "ffa": {
+          ".indexOn": [
+            "s"
+          ],
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 's', 'at']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('s').isNumber() && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000 && newData.child('at').val() >= now - 60000 && ((!data.exists() && newData.child('s').val() === 1) || (data.exists() && newData.child('s').val() === data.child('s').val() + 1 && now - data.child('at').val() >= 30000))",
+            "name": {
+              ".validate": true
+            },
+            "s": {
+              ".validate": true
+            },
+            "at": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
         "$other": {
           ".validate": false
+        },
+        "tvt": {
+          ".indexOn": [
+            "s"
+          ],
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name', 's', 'at']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('s').isNumber() && newData.child('at').isNumber() && newData.child('at').val() <= now + 60000 && newData.child('at').val() >= now - 60000 && ((!data.exists() && newData.child('s').val() === 1) || (data.exists() && newData.child('s').val() === data.child('s').val() + 1 && now - data.child('at').val() >= 30000))",
+            "name": {
+              ".validate": true
+            },
+            "s": {
+              ".validate": true
+            },
+            "at": {
+              ".validate": true
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     }

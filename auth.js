@@ -627,6 +627,10 @@
         var gameName = item.game === "tour-sim" ? "Tour Sim" : "City Sim";
         var detail = item.game === "tour-sim"
           ? (item.fromName || "Someone") + " invited you to a Tour Sim room."
+          : item.game === "city-ffa"
+          ? (item.fromName || "Someone") + (item.kind === "tvt"
+            ? " invited you to a City Sim 2v2."
+            : " invited you to a City Sim free-for-all (up to 6 players).")
           : (item.fromName || "Someone") + " challenges you to a best-of-" + (item.bestOf || 3) + " City Sim duel.";
         html =
           '<div class="gg-box">' +
@@ -704,6 +708,13 @@
           try { window.__ggJoinCityInvite(item); return; } catch (e) {}
         }
         location.href = gamesPageUrl("city-sim", "join=" + encodeURIComponent(item.mid || ""));
+        return;
+      }
+      if (item.game === "city-ffa") {
+        if (typeof window.__ggJoinCityFfa === "function") {
+          try { window.__ggJoinCityFfa(item); return; } catch (e) {}
+        }
+        location.href = gamesPageUrl("city-sim", "ffa=" + encodeURIComponent(item.mid || ""));
         return;
       }
       if (item.game === "tour-sim") {
@@ -897,6 +908,7 @@
     });
     var stopCity = startInviteWatch("citysim/invites/", "city-sim", ["mid", "bestOf"]);
     var stopTour = startInviteWatch("toursim/invites/", "tour-sim", ["code"]);
+    var stopFfa = startInviteWatch("citysim/ffaInv/", "city-ffa", ["mid", "kind"]);
     var stopMsg = startMessageWatch();
     var stopSocial = startSocialWatch();
     startAnnounceWatch();
@@ -907,6 +919,7 @@
       try { ref.off("child_removed", onRem); } catch (e) {}
       try { stopCity(); } catch (e) {}
       try { stopTour(); } catch (e) {}
+      try { stopFfa(); } catch (e) {}
       try { stopMsg(); } catch (e) {}
       try { stopSocial(); } catch (e) {}
       if (presenceState.annOff) { try { presenceState.annOff(); } catch (e) {} presenceState.annOff = null; }
@@ -949,6 +962,7 @@
     presenceState.connUnsub = function () {
       try { connected.off("value", connHandler); } catch (e) {}
     };
+    writePresence();
     if (presenceState.beat) clearInterval(presenceState.beat);
     presenceState.beat = setInterval(function () { writePresence(); }, 25000);
     if (!presenceState.visBound) {
@@ -1093,6 +1107,8 @@
   function reportScore(game, s) {
     if (!fbRtdb || !fbUser) return;
     if (game === "duel") { lbWrite("lb/w/" + etWeek(), "duel", 1, true); return; }
+    if (game === "ffa") { lbWrite("lb/w/" + etWeek(), "ffa", 1, true).then(function () { return lbWrite("lb/a", "ffa", 1, true); }); return; }
+    if (game === "tvt") { lbWrite("lb/w/" + etWeek(), "tvt", 1, true).then(function () { return lbWrite("lb/a", "tvt", 1, true); }); return; }
     s = Math.round(+s || 0);
     var low = !!LB_LOW[game];
     if (lbPend[game] == null || (low ? s < lbPend[game] : s > lbPend[game])) lbPend[game] = s;
@@ -1332,8 +1348,7 @@
       try { fbRtdb = firebase.database ? firebase.database() : null; } catch (e) { fbRtdb = null; }
       backend = new FirebaseBackend();
       return new Promise(function (resolve) {
-        var unsub = fbAuth.onAuthStateChanged(function (user) {
-          unsub();
+        fbAuth.onAuthStateChanged(function (user) {
           fbUser = user || null;
           if (fbUser) {
             var u = getUnlock();

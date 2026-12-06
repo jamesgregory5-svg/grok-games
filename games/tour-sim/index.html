@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #hint{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-weight:900;letter-spacing:.14em;font-size:13px;opacity:0;text-shadow:0 2px 8px rgba(0,0,0,.6);text-align:center;transition:opacity .4s;white-space:nowrap}
 #hint small{display:block;font-size:10px;opacity:.75;letter-spacing:.08em;margin-top:4px;font-weight:700}
 #aimb{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}
-#acts{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(178px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+#acts{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:calc(178px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;pointer-events:auto;z-index:80}
 #acts .ib{font-size:11px;font-weight:900;letter-spacing:.05em}
 #putt{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--pan);border-radius:12px;border:1px solid var(--line);padding:6px 14px;text-align:center;display:none;min-width:170px}
 #putt b{font-size:24px;font-weight:900}#putt small{display:block;font-size:10px;letter-spacing:.12em;opacity:.7;font-weight:800}
@@ -432,7 +432,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 .ol-people li.me{border-color:var(--mc-green)}
 #olBoard{
   position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(86px + env(safe-area-inset-top));
-  z-index:40;width:min(230px,46vw);background:rgba(8,14,18,.78);color:#f3f1eb;
+  z-index:70;width:min(230px,46vw);background:rgba(8,14,18,.78);color:#f3f1eb;
   border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 10px 10px;
   backdrop-filter:blur(8px);font:600 12px/1.25 system-ui,sans-serif;pointer-events:auto
 }
@@ -483,7 +483,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.15.4';
+const VERSION='v1.16.0';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -2203,7 +2203,7 @@ function frame(now){requestAnimationFrame(frame);if(G.cartOn)return;try{const _t
   S.ballPos=bp;S.ball={x:bp[0],y:bp[1]};const gz=G.H.hAt(bp[0],bp[1]);const hz=bp[2]-gz;S.ballShadow=clamp(1-hz/40,0,1)*.9;S.ballShadowR=.07+hz*.004;
   if(G.phase==='address'&&G.ball.surf===S_TEE&&G.club<9){S.tee={x:G.ball.x,y:G.ball.y,z:gz};S.ballPos=[bp[0],bp[1],bp[2]+.025]}
   if(G.phase==='address'||G.phase==='swing'){if(G.ringDirty)calcRing();if(G.ring){const r=G.ring;S.ring=[r.x,r.y,r.r,.9];S.aim=[G.ball.x,G.ball.y,r.x,r.y]}}
-  if(G.phase==='putt'){S.putt=1;const ft=(G.sw&&G.sw.ft)||0;const d=(ft>0?ft:distYd(G.ball,G.H.cup)*3)/3;S.aim=[G.ball.x,G.ball.y,G.ball.x+Math.cos(G.aim)*d,G.ball.y+Math.sin(G.aim)*d]}
+  if(G.phase==='putt'){S.putt=1}
   if(G.phase==='flight'&&G.anim.put)S.putt=.5;
   if((G.phase==='flight'||G.phase==='replay')&&G.anim&&(!G.anim.put||(typeof crTrailCtx==='function'&&crTrailCtx()))&&typeof custTrailOn==='function'&&!custTrailOn()){G.R.tracerN=0}else if((G.phase==='flight'||G.phase==='replay')&&G.anim&&(G.tracerOn||G.anim.put)){// trail = the ball's real sampled path (flight, then roll / putt break), head pinned to the interpolated ball position
     const a=G.anim;const k=Math.min(a.n,2999,Math.floor(a.t*60)+2);if(k>=2){const tmp=a.P.subarray(0,k*3).slice();tmp[(k-1)*3]=bp[0];tmp[(k-1)*3+1]=bp[1];tmp[(k-1)*3+2]=bp[2];{const L=(!a.put&&typeof custTrailLen==='function')?custTrailLen():1e9;const s0=Math.max(0,k-L);if(s0>0){const t2=tmp.subarray(s0*3);glTracer(G.R,t2,k-s0,G.cam.eye,1,Math.max(0,(a.flightN||k)-s0),G.H)}else glTracer(G.R,tmp,k,G.cam.eye,1,a.put?0:(a.flightN||k),G.H)}}}
@@ -2241,7 +2241,7 @@ function updHUD(){const H=G.H;if(!H)return;const b=G.ball;const isR=G.mode==='ro
   $('sLie').innerHTML=(b.surf===S_TEE?'Tee':SURF[b.surf])+' <small>'+Math.round(LIE[b.surf]*100)+'%</small>'+(onG||b.surf===S_TEE?'':'<div class="pl">'+lieText()+'</div>');
   const w=G.wind||{mph:0,x:0,y:0};$('sWind').textContent=w.mph;const rel=Math.atan2(w.y,w.x)-G.aim;$('wArr').style.transform=`rotate(${(-rel*180/Math.PI+90).toFixed(0)}deg)`;
   const pu=G.phase==='putt';if($('putt'))$('putt').style.display='none';
-  for(const id of['meter','strike','shape','hint'])$(id).classList.toggle('hide',(pu&&(id==='meter'||id==='strike'||id==='shape'))||G.phase==='intro');
+  for(const id of['meter','strike','shape','hint'])$(id).classList.toggle('hide',(pu&&(id==='strike'||id==='shape'))||G.phase==='intro');
   $('rec').innerHTML=G.rec?'Recommended: <b>'+recText()+'</b>':'';$('rec').classList.toggle('hide',pu||G.phase==='intro');
   if(pu){G.puttMax=puttMaxFor(G.ball,G.H);try{puttHintUpdate()}catch(e){}}try{drawMeter()}catch(e){}
   fillLM()}
@@ -2272,8 +2272,8 @@ function drawPuttMeter(c){/* v1.13.1: the putt meter is the same big meter as th
   g.fillStyle='#3fe0b0';g.fillText('PACE',8,H*.86);g.fillText('ZONE',8,H*.86+21);
   const ph=$('hintT');if(ph){const t=!s?'TAP TO START THE PUTT':'TAP TO STRIKE';if(ph.textContent!==t)ph.textContent=t}
   const hs=$('hintS');if(hs){const t=pace?'Pace '+pace.ft.toFixed(pace.ft<10?1:0)+' ft · cup '+Math.round(d)+' ft · drag sideways to aim':'drag sideways to aim';if(hs.textContent!==t)hs.textContent=t}}catch(e){window._meterErr=String(e&&e.message||e);try{console.warn('putt meter',e)}catch(_){}}}
-function puttHintUpdate(){if(G.phase!=='putt')return;const s=(G.sw&&G.sw.putt)?G.sw:null;const b=G.ball,H0=G.H;const d=b&&H0&&H0.cup?Math.hypot(H0.cup.x-b.x,H0.cup.y-b.y)*3:0;const ph=$('hintT');if(ph){const t=!s?'TAP TO START THE PUTT':'TAP TO STRIKE';if(ph.textContent!==t)ph.textContent=t}const hs=$('hintS');if(hs){const t=s?((s.ft||0).toFixed((s.ft||0)<10?1:0)+' ft · cup '+Math.round(d)+' ft · aim line shows pace'):('aim line shows pace · drag sideways to aim');if(hs.textContent!==t)hs.textContent=t}}
-function drawMeter(){const c=$('meter');if(!c||c.classList.contains('hide'))return;try{const keepPutt=G.lastSw&&G.lastSw.putt&&(G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay');if(G.phase==='putt'||(G.sw&&G.sw.putt)||keepPutt){try{if(G.phase==='putt')puttHintUpdate()}catch(e){}return}c.dataset.mode='swing';const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+function puttHintUpdate(){if(G.phase!=='putt')return;const s=(G.sw&&G.sw.putt)?G.sw:null;const b=G.ball,H0=G.H;const d=b&&H0&&H0.cup?Math.hypot(H0.cup.x-b.x,H0.cup.y-b.y)*3:0;const ph=$('hintT');if(ph){const t=!s?'TAP TO START THE PUTT':'TAP TO STRIKE';if(ph.textContent!==t)ph.textContent=t}const hs=$('hintS');if(hs){const t=s?((s.ft||0).toFixed((s.ft||0)<10?1:0)+' ft · cup '+Math.round(d)+' ft · drag sideways to aim'):('tap to start the putt meter · drag sideways to aim');if(hs.textContent!==t)hs.textContent=t}}
+function drawMeter(){const c=$('meter');if(!c||c.classList.contains('hide'))return;try{const keepPutt=G.lastSw&&G.lastSw.putt&&(G.phase==='flight'||G.phase==='rest'||G.phase==='holed'||G.phase==='replay');if(G.phase==='putt'||(G.sw&&G.sw.putt)||keepPutt){try{if(G.phase==='putt')puttHintUpdate()}catch(e){}drawPuttMeter(c);return}c.dataset.mode='swing';const g=c.getContext('2d'),W=c.width,H=c.height;g.clearRect(0,0,W,H);
   const lo=-.22,hi=1.15,cx=W*.98,cy=H*.5,R=H*.44,a0=Math.PI*.62,a1=Math.PI*1.38;
   const ang=v=>lerp(a1,a0,(clamp(v,lo,hi)-lo)/(hi-lo));// bottom = low values
   const arc=(v0,v1,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(cx,cy,R,ang(v1),ang(v0));g.stroke()};
@@ -2450,7 +2450,7 @@ function showHow(){show('scSetup',`<div class="pn"><div class="hdr"><h2>How to p
  <p><b>Swing (3 taps):</b> 1) tap, click or press <b>Space</b> to start the backswing and the meter rises. 2) Tap again to set <b>power</b>; the green mark is the recommended power for the shot, and above 100% is overswing. 3) The meter swings back down. Tap when it crosses the white <b>sweet-spot line</b> for a pure strike. Tapping early pulls the ball left with draw spin (toe strike); tapping late pushes it right with fade spin (heel strike). Tempo is shown as backswing : downswing; about 1.75 : 1 is ideal.</p>
  <p><b>Keyboard:</b> <b>Space</b> for the three taps. <b>Left/Right</b> (or A/D) aim, <b>Up/Down</b> (or W/S) club, <b>1-3</b> straight/draw/fade, <b>4/5</b> high/low, <b>V</b> camera, <b>C</b> scorecard.</p>
  <p><b>Aim:</b> drag sideways anywhere on the course view before you swing. The ring shows where the ball should land.</p>
- <p><b>Putting:</b> the grid shows the green: dots drift downhill, and the faster and redder they are, the steeper the slope. Tap, click, or press Space to start the putt; the aim line grows with pace in feet. Tap again to stroke it. Allow for the break.</p>
+ <p><b>Putting:</b> the grid shows the green: dots drift downhill, and the faster and redder they are, the steeper the slope. Tap to start the putt meter, which counts up in feet, then tap again to stroke it. The white tick marks the cup distance. Allow for the break.</p>
  <p><b>Lie:</b> rough, sand and native areas cut distance (shown as lie %). Water costs one stroke plus a drop, and out of bounds is stroke and distance. You pick up at par + 5.</p>
  <button class="btn c" id="hb">Got it</button></div>`);$('hx').onclick=$('hb').onclick=showMenu}
 function courseCard(c,R){const cr=R.courses[c.id];const rs=cr?cr.rounds:[];const b18=rs.filter(x=>x.n===18).reduce((m,x)=>m===null||x.tot-x.par<m.tot-m.par?x:m,null);
@@ -3372,7 +3372,7 @@ function crTourTee(cid){/* prefer real tournament / championship tee index 0 whe
   let i=c.tees.findIndex(t=>pref.test(t.n||''));if(i<0)i=0;return i}
 function crTeeFor(C,cid,major){const c=CID[cid],T=CR_TIERS[C.tier];if(major)return crTourTee(cid);return T.tee<0?c.tees.length-1:Math.min(T.tee,c.tees.length-1)}
 function crShuffle(a,R){const A=a.slice();for(let i=A.length-1;i>0;i--){const j=Math.floor(R()*(i+1));const t=A[i];A[i]=A[j];A[j]=t}return A}
-function crMkEv(C,cid,name,major,mul,mid){const tee=crTeeFor(C,cid,major);const E={cid,tee,name,purse:(typeof crPurseOf==='function'?crPurseOf(C,C.ev,!!major,mul||1):Math.round(CR_TIERS[C.tier].purse*(mul||1)*(1+.18*C.lvl+.10*Math.max(0,(C.season||1)-1)))),major:!!major};if(mid)E.mid=mid;if(major){E.tour=1;E.firm=1;E.cupHard=.85}return E}
+function crMkEv(C,cid,name,major,mul,mid){const tee=crTeeFor(C,cid,major);const E={cid,tee,name,purse:(typeof crPurseOf==='function'?crPurseOf(C,C.ev,!!major,mul||1):Math.round(CR_TIERS[C.tier].purse*(mul||1)*(1+.18*(C.lvl||0)))),major:!!major};if(mid)E.mid=mid;if(major){E.tour=1;E.firm=1;E.cupHard=.85}return E}
 function crEventLegacy(C){const L=CR_COURSES[C.tier];const R=tnRng((C.season*131+C.ev*977+C.tier*31+7)>>>0);const cid=L[Math.floor(R()*L.length)];const major=C.tier===3;
   const nm=(major?'Major: ':CR_TIERS[C.tier].n+' ')+CID[cid].name.replace(/ \(.*\)$/,'').replace(/ (Golf|Country) Club$/,'')+' '+CR_EVN[(C.ev+C.season)%4];
   return crMkEv(C,cid,nm,major,major?1.25:1,major?'legacy':null)}
@@ -3733,8 +3733,8 @@ function leafSlow(S,i,F,h0,H){try{if(i<2)return 0;
 /* v4.6: putting line preview (toggle) — dotted predicted roll at the plays-like pace */
 function plCar(){const r=G.round;return !!((r&&r.car)||G.crCh)}
 function plAllowed(){if(!plCar())return true;try{return !!crCad(crLoad())}catch(e){return false}}
-function plOn(){return store('ts.pline')===1&&plAllowed()}
-function plBtn(){const a=$('acts');if(!a)return;let b=$('bPL');if(!b){b=document.createElement('button');b.className='ib';b.id='bPL';b.title='Putt line preview';b.onclick=e=>{e.stopPropagation();if(!plOn()&&!plCar()&&G.round&&!confirm('Putt line preview is an assist.\nIf you use it, this round will NOT count toward your records (best rounds, records) and is marked assisted.'))return;store('ts.pline',plOn()?0:1);plBtn()};a.appendChild(b)}b.style.display=G.phase==='putt'&&plAllowed()?'':'none';const t='LINE: '+(plOn()?'ON':'OFF');if(b.textContent!==t)b.textContent=t}
+function plOn(){return false}
+function plBtn(){const a=$('acts');if(!a)return;let b=$('bPL');if(!b){b=document.createElement('button');b.className='ib';b.id='bPL';b.title='Putt line preview';b.onclick=e=>{e.stopPropagation();if(!plOn()&&!plCar()&&G.round&&!confirm('Putt line preview is an assist.\nIf you use it, this round will NOT count toward your records (best rounds, records) and is marked assisted.'))return;store('ts.pline',plOn()?0:1);plBtn()};a.appendChild(b)}b.style.display='none';const t='LINE: '+(plOn()?'ON':'OFF');if(b.textContent!==t)b.textContent=t}
 setInterval(()=>{try{plBtn()}catch(e){}},500);
 let _plC=null,_plK='',_plP=null;
 function plDraw(){requestAnimationFrame(plDraw);try{if(!_plC){_plC=document.createElement('canvas');_plC.id='plC';_plC.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:3';document.body.appendChild(_plC)}
@@ -3754,7 +3754,7 @@ function hcpLine(c,tee){const R=courseRS(c,tee);const h=courseHcp(c,tee);return`
 const LCW=264;
 (function(){const st=document.createElement('style');st.textContent=`@media (min-width:900px){#acts{flex-direction:row!important;width:${LCW}px;gap:6px!important;left:10px!important}#acts{flex-wrap:wrap}#acts .ib{flex:1 1 74px;min-width:0;width:auto!important;height:32px;padding:0 6px;font-size:10.5px;white-space:nowrap;overflow:visible;text-overflow:clip;border-radius:9px}
 #shot{width:${LCW}px!important;min-width:0!important;box-sizing:border-box}#tnLive,#crGearI{width:${LCW}px!important;max-width:${LCW}px!important;box-sizing:border-box}#crGearI{font-size:12px;line-height:1.35}#tnLive{overflow:hidden}}`;document.head.appendChild(st)})();
-function lcLayout(){if(innerWidth<900)return;const a=$('acts'),sh=$('shot');if(!a||!sh||!sh.offsetParent)return;const sr=sh.getBoundingClientRect();a.style.bottom=Math.round(innerHeight-sr.top+8)+'px';a.style.top='auto';
+function lcLayout(){if(innerWidth<900)return;const a=$('acts'),sh=$('shot');if(!a||!sh||!sh.offsetParent)return;a.style.zIndex='80';const sr=sh.getBoundingClientRect();a.style.bottom=Math.round(innerHeight-sr.top+8)+'px';a.style.top='auto';const lv0=$('tnLive');if(lv0)lv0.style.zIndex='50';
   const at=a.offsetHeight&&[...a.children].some(c=>c.style.display!=='none')?a.getBoundingClientRect().top:sr.top;const lv=$('tnLive'),ch=$('crGearI');const vis=e=>e&&e.style.display!=='none'&&e.offsetParent!==null;
   if(vis(lv)&&vis(ch)){const top=lv.getBoundingClientRect().top;const lr=lv.getBoundingClientRect();ch.style.top=Math.round(lr.bottom+8)+'px';const room=at-8-top-ch.offsetHeight-8;lv.style.maxHeight=Math.max(60,Math.floor(room))+'px'}
   else if(vis(lv)){const top=lv.getBoundingClientRect().top;lv.style.maxHeight=Math.max(60,Math.floor(at-8-top))+'px'}}
@@ -5368,19 +5368,13 @@ window.crInjRisk=crInjRisk;
 
 function crPurseOf(C,evI,major,mul){
   const tier=CR_TIERS[C.tier]||CR_TIERS[0];
-  const base=tier.purse*(1+.18*(C.lvl||0)+.10*Math.max(0,(C.season||1)-1)+.07*(evI||0));
+  const base=tier.purse*(1+.18*(C.lvl||0));
   let p=base*(major?Math.max(mul||1,1.35):1);
-  if(C.purseFloor)p=Math.max(p,C.purseFloor);
   return Math.round(p/10)*10;
 }
 function crClampPurses(C,evs){
   if(!evs||!evs.length)return evs;
-  let floor=C.purseFloor||0;
-  evs.forEach((E,i)=>{if(!E.major){E.purse=Math.max(E.purse||0,crPurseOf(C,i,false,1),floor);floor=E.purse}});
-  const maxReg=evs.filter(e=>!e.major).reduce((a,e)=>Math.max(a,e.purse||0),C.purseFloor||0);
-  let mFloor=0;
-  evs.forEach((E,i)=>{if(E.major){E.purse=Math.max(E.purse||0,crPurseOf(C,i,true,E.mul||1.5),Math.round(maxReg*1.18/10)*10,mFloor);mFloor=E.purse}});
-  C.purseFloor=Math.max(C.purseFloor||0,...evs.map(e=>e.purse||0));
+  evs.forEach((E,i)=>{E.purse=crPurseOf(C,i,!!E.major,E.mul||(E.major?1.5:1))});
   return evs;
 }
 window.crPurseOf=crPurseOf;window.crClampPurses=crClampPurses;
@@ -6613,13 +6607,12 @@ gfxInit(0);
       const saved=olSaved();
       show('scSetup',`<div class="pn"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Multiplayer</h2></div>
         <p class="gnote">Everyone plays the same course at the same time, each on their own device, with a live leaderboard. Up to ${OL_MAX} players.</p>
-        <button class="btn" id="olCreate">Create a room<small>Pick a course and share the join code</small></button>
-        <button class="btn alt" id="olJoinBtn">Join a room<small>Enter a 5-letter code</small></button>
-        ${saved&&saved.code?`<button class="btn alt" id="olRe">Rejoin ${esc(saved.code)}<small>Restore your round if it is still going</small></button>`:''}
+        <button class="btn" id="olCreate">Create a room<small>Pick a course, then invite from the lobby or Messages</small></button>
+        ${saved&&saved.code?`<button class="btn alt" id="olRe">Rejoin your room<small>Restore your round if it is still going</small></button>`:''}
+        <p class="gnote">No join codes. Invite someone from the lobby, Friends, or Messages — they tap Join on the notification.</p>
       </div>`);
       $('olB').onclick=showMenu;
       $('olCreate').onclick=olShowCreate;
-      $('olJoinBtn').onclick=olShowJoin;
       const re=$('olRe'); if(re)re.onclick=()=>olJoin(saved.code, true);
     });
   }
@@ -6648,7 +6641,7 @@ gfxInit(0);
         <div class="sec">Holes</div>
         <div class="seg" id="olHoles"><button data-h="18" class="sel">18</button><button data-h="9f">Front 9</button><button data-h="9b">Back 9</button></div>
         <label class="ol-lab">Difficulty <select id="olDiff">${olDiffOptions()}</select></label>
-        <p class="gnote">You'll get a short join code to share. Up to ${OL_MAX} players, including you.</p>
+        <p class="gnote">After the room opens, invite players from the lobby. Up to ${OL_MAX} players, including you. No join codes.</p>
         <button class="btn" id="olGo">Create room</button>
       </div>`);
       $('olB').onclick=olShowHome;
@@ -6845,9 +6838,8 @@ gfxInit(0);
     const holeTxt=room.n===18?'18 holes':(room.start===9?'Back 9':'Front 9');
     const tee=(c&&c.tees[room.tee]&&c.tees[room.tee].n)||'';
     const diff=(DIFF[room.diff]&&DIFF[room.diff][0])||'';
-    show('scSetup',`<div class="pn" id="olLobby"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Room ${esc(room.code)}</h2></div>
-      <div class="ol-code" id="olCodeCopy" title="Copy code">${esc(room.code)}</div>
-      <p class="gnote">Share this code. ${esc((c&&c.name)||room.cid)} · ${esc(tee)} tees · ${esc(holeTxt)} · ${esc(diff)}. ${list.length} of ${OL_MAX} players.</p>
+    show('scSetup',`<div class="pn" id="olLobby"><div class="hdr"><button class="ib" id="olB">‹</button><h2>Room lobby</h2></div>
+      <p class="gnote">${esc((c&&c.name)||room.cid)} · ${esc(tee)} tees · ${esc(holeTxt)} · ${esc(diff)}. ${list.length} of ${OL_MAX} players. Invite below — no join code.</p>
       <div class="sec">Players</div>
       <ul class="ol-people">${rows}</ul>
       <div class="sec">Invite someone online</div>
@@ -6856,8 +6848,6 @@ gfxInit(0);
       ${isHost?'<button class="btn" id="olStart">Start the round<small>Everyone tees off at the same time</small></button><button class="btn alt c" id="olClose">Close room</button>':'<p class="gnote">Waiting for the host to start.</p><button class="btn alt c" id="olLeave">Leave</button>'}
     </div>`);
     $('olB').onclick=()=>olLeaveLobby();
-    const copy=$('olCodeCopy');
-    if(copy)copy.onclick=()=>{try{navigator.clipboard.writeText(room.code); toast('Code copied', room.code, 1400)}catch(e){toast(room.code,'Share this code',2000)}};
     if(isHost){
       $('olStart').onclick=()=>olStart(room.code);
       $('olClose').onclick=()=>olClose(room.code);
