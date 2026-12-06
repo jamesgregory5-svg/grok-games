@@ -114,6 +114,10 @@
             },
             ".read": "auth != null"
           },
+          "zone": {
+            ".read": "auth != null",
+            ".validate": "newData.isBoolean() && (!data.exists() || newData.val() === data.val())"
+          },
           "$other": {
             ".validate": false
           },
@@ -245,6 +249,10 @@
           },
           "kind": {
             ".validate": "!newData.exists() || newData.val() === 'ffa' || newData.val() === 'tvt'"
+          },
+          "zone": {
+            ".read": "auth != null",
+            ".validate": "newData.isBoolean() && (!data.exists() || newData.val() === data.val())"
           },
           "$other": {
             ".validate": false
