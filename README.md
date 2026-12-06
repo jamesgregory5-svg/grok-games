@@ -48,6 +48,10 @@ The wordmark uses [Inter Tight](https://github.com/googlefonts/inter-tight) (SIL
 
 Auth lives in `auth.js`. On the live HTTPS site it uses Firebase Authentication for per-user accounts: the first visit creates a unique name and password, later visits sign in, and a device lock keeps an account on one device. There is no shared site password. On `file://` the launcher is not password-gated (game pages already skip the online session check). Account passwords are never written to the repo, to Firestore, or to the activity log. After a correct sign-in, a persistent session token (not the password) is stored in `localStorage`.
 
+## Grok Chat (v1.19.42)
+
+- A Grok chat page in the hub (sign-in required). Streaming replies, markdown, a New chat button, and local chat history on this device.
+
 ## City Sim reticle (v1.19.41)
 
 - **City Sim v3.16.3**: a modern shooter reticle (center dot and four gap lines, dark outline) sits on the real shot ray in third person and ADS. It spreads when you move or fire, tightens when you aim or stand still, and flashes an X on a hit (red on a kill).

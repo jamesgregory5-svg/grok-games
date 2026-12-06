@@ -469,7 +469,8 @@
     "2048": "2048",
     "g2048": "2048",
     "grok-asylum": "Grok Asylum",
-    "mlb-gm": "MLB GM Mode"
+    "mlb-gm": "MLB GM Mode",
+    "grok-chat": "Grok Chat"
   };
 
   function pageLabel(path) {
@@ -507,7 +508,7 @@
     return name.length > 24 ? name.slice(0, 24) : name;
   }
 
-  var HUB_PAGES = { "Hub": 1, "Messages": 1, "Friends": 1, "Leaderboard": 1, "Season Pass": 1, "Spectating": 1 };
+  var HUB_PAGES = { "Hub": 1, "Messages": 1, "Friends": 1, "Leaderboard": 1, "Season Pass": 1, "Spectating": 1, "Grok Chat": 1 };
   // online = on the hub / Messages / Friends; game = in a game; away = tab hidden.
   function presenceStatus(page) {
     try { if (document.hidden) return "away"; } catch (e) {}
