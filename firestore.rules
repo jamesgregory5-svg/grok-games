@@ -25,34 +25,62 @@ service cloud.firestore {
       ]);
     }
 
+    function userDocKeys() {
+      return request.resource.data.keys().hasOnly([
+        "username", "usernameLower", "createdAt", "lastSeen", "lastPath", "deviceId", "blocked",
+        "firstName", "lastInitial", "birthday", "displayName"
+      ]);
+    }
+
+    function validProfile(data) {
+      return data.firstName is string
+        && data.firstName.size() > 0 && data.firstName.size() <= 24
+        && data.lastInitial is string
+        && data.lastInitial.matches('^[A-Z]$')
+        && data.birthday is string
+        && data.birthday.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.displayName is string
+        && data.displayName.size() > 0 && data.displayName.size() <= 32;
+    }
+
+    // Once set, name and birthday cannot be changed. They may be added
+    // when an older account finishes the new sign-up form.
+    function profileLockedOrNew() {
+      return (!("firstName" in resource.data) || request.resource.data.firstName == resource.data.firstName)
+        && (!("lastInitial" in resource.data) || request.resource.data.lastInitial == resource.data.lastInitial)
+        && (!("birthday" in resource.data) || request.resource.data.birthday == resource.data.birthday)
+        && (!("displayName" in resource.data) || request.resource.data.displayName == resource.data.displayName);
+    }
+
     match /users/{uid} {
+      // The user document includes birthday. Only the owner and the admin
+      // UID can read it (or any other field on this document).
       allow read: if isSelf(uid) || isAdmin();
 
       allow create: if isSelf(uid)
         && noPasswordFields(request.resource.data)
-        && request.resource.data.keys().hasOnly([
-          "username", "usernameLower", "createdAt", "lastSeen", "lastPath", "deviceId"
-        ])
+        && userDocKeys()
         && request.resource.data.username is string
         && request.resource.data.usernameLower is string
         && request.resource.data.usernameLower == request.resource.data.usernameLower.lower()
         && request.resource.data.deviceId is string
+        && validProfile(request.resource.data)
         && !("blocked" in request.resource.data)
         && (request.resource.data.usernameLower != "james" || request.auth.uid == adminUid());
 
       allow update: if isSelf(uid)
         && !isAdmin()
         && noPasswordFields(request.resource.data)
+        && userDocKeys()
         && request.resource.data.username == resource.data.username
         && request.resource.data.usernameLower == resource.data.usernameLower
         && request.resource.data.createdAt == resource.data.createdAt
+        && profileLockedOrNew()
+        && (!("firstName" in request.resource.data) || validProfile(request.resource.data))
         && !("blocked" in request.resource.data.diff(resource.data).affectedKeys())
         && (!("deviceId" in request.resource.data.diff(resource.data).changedKeys())
             || resource.data.deviceId == ""
-            || request.resource.data.deviceId == resource.data.deviceId)
-        && request.resource.data.keys().hasOnly([
-          "username", "usernameLower", "createdAt", "lastSeen", "lastPath", "deviceId", "blocked"
-        ]);
+            || request.resource.data.deviceId == resource.data.deviceId);
 
       // Admin may only change the blocked flag. Non-admins cannot set blocked.
       allow update: if isAdmin()
@@ -63,13 +91,13 @@ service cloud.firestore {
       // The owner account can update its own lastSeen / lastPath (no device lock).
       allow update: if isAdmin() && isSelf(uid)
         && noPasswordFields(request.resource.data)
+        && userDocKeys()
         && request.resource.data.username == resource.data.username
         && request.resource.data.usernameLower == resource.data.usernameLower
         && request.resource.data.createdAt == resource.data.createdAt
-        && !("blocked" in request.resource.data.diff(resource.data).affectedKeys())
-        && request.resource.data.keys().hasOnly([
-          "username", "usernameLower", "createdAt", "lastSeen", "lastPath", "deviceId", "blocked"
-        ]);
+        && profileLockedOrNew()
+        && (!("firstName" in request.resource.data) || validProfile(request.resource.data))
+        && !("blocked" in request.resource.data.diff(resource.data).affectedKeys());
 
       allow delete: if false;
 

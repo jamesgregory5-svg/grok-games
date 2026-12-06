@@ -21,7 +21,7 @@
  * Backend contract:
  *   hasDeviceLock() -> boolean
  *   linkedUsername() -> string|null
- *   createAccount(username, password) -> Promise<account>
+ *   createAccount(username, password, profile) -> Promise<account>
  *     must reject with { code: "DEVICE_LOCKED", message: "This device is already linked to another account." }
  *     if this device is already bound to an account
  *   signIn(username, password) -> Promise<account>
@@ -33,7 +33,7 @@
   "use strict";
 
   // v2 so pre-v1.11.3 per-user unlocks and hashes no longer count.
-  var UNLOCK_KEY = "gg.unlock.v2";
+  var UNLOCK_KEY = "gg.unlock.v3";
   var SESSION_KEY = "gg.session";
   var DEVICE_KEY = "gg.deviceId";
   var LINKED_KEY = "gg.linkedUser";
@@ -73,6 +73,78 @@
 
   function accountEmail(username) {
     return usernameLower(username) + "@" + EMAIL_DOMAIN;
+  }
+
+  function titleCaseName(s) {
+    s = String(s || "").trim();
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function displayNameFrom(first, lastI) {
+    var f = titleCaseName(first);
+    var l = String(lastI || "").trim().toUpperCase();
+    return f && l ? (f + " " + l + ".") : "";
+  }
+
+  function validateFirstName(raw) {
+    var s = String(raw || "").trim();
+    if (!/^[A-Za-z][A-Za-z'-]{0,23}$/.test(s)) {
+      return Promise.reject(fail("VALIDATION", "Enter a first name (letters only)."));
+    }
+    return Promise.resolve(titleCaseName(s));
+  }
+
+  function validateLastInitial(raw) {
+    var s = String(raw || "").trim();
+    if (!/^[A-Za-z]$/.test(s)) {
+      return Promise.reject(fail("VALIDATION", "Last initial must be one letter."));
+    }
+    return Promise.resolve(s.toUpperCase());
+  }
+
+  function validateBirthday(raw) {
+    var s = String(raw || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      return Promise.reject(fail("VALIDATION", "Enter your birthday."));
+    }
+    var parts = s.split("-");
+    var y = +parts[0], m = +parts[1], d = +parts[2];
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+      return Promise.reject(fail("VALIDATION", "Enter a valid birthday."));
+    }
+    if (y < 1900) return Promise.reject(fail("VALIDATION", "Enter a valid birthday."));
+    var now = new Date();
+    var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    if (s >= today) return Promise.reject(fail("VALIDATION", "Birthday must be in the past."));
+    return Promise.resolve(s);
+  }
+
+  function validateProfile(profile) {
+    profile = profile || {};
+    return validateFirstName(profile.firstName).then(function (first) {
+      return validateLastInitial(profile.lastInitial).then(function (lastI) {
+        return validateBirthday(profile.birthday).then(function (bday) {
+          return {
+            firstName: first,
+            lastInitial: lastI,
+            birthday: bday,
+            displayName: displayNameFrom(first, lastI)
+          };
+        });
+      });
+    });
+  }
+
+  function profileFromData(data) {
+    if (!data || !data.firstName || !data.lastInitial || !data.birthday || !data.displayName) return null;
+    return {
+      firstName: data.firstName,
+      lastInitial: data.lastInitial,
+      birthday: data.birthday,
+      displayName: data.displayName
+    };
   }
 
   function getDeviceId() {
@@ -202,9 +274,10 @@
   FirebaseBackend.prototype.hasDeviceLock = function () { return true; };
   FirebaseBackend.prototype.linkedUsername = function () { return getLinkedUsername(); };
 
-  FirebaseBackend.prototype.createAccount = function (username, password) {
+  FirebaseBackend.prototype.createAccount = function (username, password, profile) {
     var self = this;
     var uname;
+    var prof;
     var device = getDeviceId();
     var linked = getLinkedUsername();
     return validateUsername(username).then(function (u) {
@@ -218,7 +291,9 @@
       if (!password || password.length < 6) {
         return Promise.reject(fail("VALIDATION", "Choose a password of at least 6 characters."));
       }
-    }).then(function () {
+      return validateProfile(profile);
+    }).then(function (p) {
+      prof = p;
       return fbAuth.createUserWithEmailAndPassword(accountEmail(uname), password);
     }).then(function (cred) {
       fbUser = cred.user;
@@ -237,6 +312,10 @@
         batch.set(userRef, {
           username: uname,
           usernameLower: lower,
+          firstName: prof.firstName,
+          lastInitial: prof.lastInitial,
+          birthday: prof.birthday,
+          displayName: prof.displayName,
           createdAt: now,
           lastSeen: now,
           lastPath: currentPath(),
@@ -245,11 +324,63 @@
         return batch.commit();
       }).then(function () {
         setLinkedUsername(uname);
-        return { username: uname, uid: fbUser.uid, at: now };
+        profileNeeded = false;
+        return {
+          username: uname,
+          uid: fbUser.uid,
+          at: now,
+          firstName: prof.firstName,
+          lastInitial: prof.lastInitial,
+          displayName: prof.displayName
+        };
       });
     }).catch(function (err) {
       if (fbUser && err && err.code === "TAKEN") return Promise.reject(err);
       return Promise.reject(mapAuthError(err));
+    });
+  };
+
+  FirebaseBackend.prototype.completeProfile = function (profile) {
+    if (!fbUser || !fbDb) {
+      return Promise.reject(fail("AUTH", "Sign in first, then finish your account."));
+    }
+    var uid = fbUser.uid;
+    return validateProfile(profile).then(function (prof) {
+      var ref = fbDb.collection("users").doc(uid);
+      return fbDb.runTransaction(function (tx) {
+        return tx.get(ref).then(function (snap) {
+          var data = snap.data() || {};
+          if (data.blocked) {
+            throw fail("BLOCKED", "This account has been blocked by the site owner.");
+          }
+          if (profileFromData(data)) {
+            return data;
+          }
+          tx.update(ref, {
+            firstName: prof.firstName,
+            lastInitial: prof.lastInitial,
+            birthday: prof.birthday,
+            displayName: prof.displayName,
+            lastSeen: Date.now(),
+            lastPath: currentPath()
+          });
+          data.firstName = prof.firstName;
+          data.lastInitial = prof.lastInitial;
+          data.birthday = prof.birthday;
+          data.displayName = prof.displayName;
+          return data;
+        });
+      }).then(function (data) {
+        profileNeeded = false;
+        return {
+          username: data.username || getLinkedUsername() || "player",
+          uid: uid,
+          at: Date.now(),
+          firstName: data.firstName,
+          lastInitial: data.lastInitial,
+          displayName: data.displayName
+        };
+      });
     });
   };
 
@@ -306,7 +437,15 @@
       var finalName = data.username || uname;
       if (!isAdminUser()) setLinkedUsername(finalName);
       startBlockedWatch();
-      return { username: finalName, uid: fbUser.uid, at: Date.now() };
+      var prof = profileFromData(data);
+      profileNeeded = !prof;
+      var out = { username: finalName, uid: fbUser.uid, at: Date.now(), profileComplete: !!prof };
+      if (prof) {
+        out.firstName = prof.firstName;
+        out.lastInitial = prof.lastInitial;
+        out.displayName = prof.displayName;
+      }
+      return out;
     }).catch(function (err) {
       if (fbAuth && fbAuth.currentUser && (err.code === "ACCOUNT_LOCKED" || err.code === "DEVICE_LOCKED" || err.code === "BLOCKED")) {
         return fbAuth.signOut().then(function () {
@@ -321,6 +460,7 @@
 
   var accountBlocked = false;
   var blockedUnsub = null;
+  var profileNeeded = false;
 
   function isAdminUser() {
     return !!(fbUser && fbUser.uid === ADMIN_UID);
@@ -392,7 +532,19 @@
   }
 
   function persistUnlock(account) {
-    var session = { ok: true, username: account.username || "player", at: Date.now() };
+    var display = account.displayName || displayNameFrom(account.firstName, account.lastInitial) || "";
+    var complete = !!(account.firstName && account.lastInitial && display && account.profileComplete !== false);
+    if (account.profileComplete === true) complete = true;
+    if (account.profileComplete === false) complete = false;
+    var session = {
+      ok: complete,
+      profile: complete,
+      username: account.username || "player",
+      displayName: display || account.username || "player",
+      at: Date.now()
+    };
+    if (account.firstName) session.firstName = account.firstName;
+    if (account.lastInitial) session.lastInitial = account.lastInitial;
     if (account.uid) session.uid = account.uid;
     setUnlock(session);
     setSession(session);
@@ -469,8 +621,7 @@
     "2048": "2048",
     "g2048": "2048",
     "grok-asylum": "Grok Asylum",
-    "mlb-gm": "MLB GM Mode",
-    "grok-chat": "Grok Chat"
+    "mlb-gm": "MLB GM Mode"
   };
 
   function pageLabel(path) {
@@ -502,13 +653,13 @@
 
   function presenceName() {
     var u = getUnlock();
-    var name = (u && u.username) || getLinkedUsername() || "player";
+    var name = (u && (u.displayName || u.username)) || getLinkedUsername() || "player";
     name = String(name).trim();
     if (!name) name = "player";
     return name.length > 24 ? name.slice(0, 24) : name;
   }
 
-  var HUB_PAGES = { "Hub": 1, "Messages": 1, "Friends": 1, "Leaderboard": 1, "Season Pass": 1, "Spectating": 1, "Grok Chat": 1 };
+  var HUB_PAGES = { "Hub": 1, "Messages": 1, "Friends": 1, "Leaderboard": 1, "Season Pass": 1, "Spectating": 1 };
   // online = on the hub / Messages / Friends; game = in a game; away = tab hidden.
   function presenceStatus(page) {
     try { if (document.hidden) return "away"; } catch (e) {}
@@ -1166,7 +1317,12 @@
     hasAccount: function () { return true; },
 
     isSignedIn: function () {
-      return isUnlocked() && !accountBlocked;
+      var u = getUnlock();
+      return isUnlocked() && !accountBlocked && !!(u && u.profile) && !profileNeeded;
+    },
+
+    needsProfile: function () {
+      return !!profileNeeded && !!fbUser && !accountBlocked;
     },
 
     isBlocked: function () {
@@ -1177,7 +1333,8 @@
 
     currentUser: function () {
       var u = getUnlock();
-      return u && u.ok ? u.username : null;
+      if (!u || !u.ok) return null;
+      return u.displayName || u.username || null;
     },
 
     // Live list of signed-in players (name + page only). cb(list); returns unsubscribe.
@@ -1239,17 +1396,36 @@
 
     linkedUsername: function () { return backend.linkedUsername(); },
 
-    createAccount: function (username, password) {
-      return backend.createAccount(username, password).then(persistUnlock).then(function (account) {
+    createAccount: function (username, password, profile) {
+      return backend.createAccount(username, password, profile).then(persistUnlock).then(function (account) {
         touchLastSeen({ type: "page", path: currentPath(), at: Date.now() });
+        startBlockedWatch();
         startPresence();
         return account;
       });
     },
 
     signIn: function (username, password) {
-      return backend.signIn(username, password).then(persistUnlock).then(function (account) {
+      return backend.signIn(username, password).then(function (account) {
+        if (account && account.profileComplete) {
+          persistUnlock(account);
+          touchLastSeen({ type: "page", path: currentPath(), at: Date.now() });
+          startPresence();
+        } else {
+          profileNeeded = true;
+        }
+        return account;
+      });
+    },
+
+    completeProfile: function (profile) {
+      var run = backend.completeProfile
+        ? backend.completeProfile(profile)
+        : Promise.reject(fail("UNAVAILABLE", "Finish your account on the online site."));
+      return run.then(persistUnlock).then(function (account) {
+        profileNeeded = false;
         touchLastSeen({ type: "page", path: currentPath(), at: Date.now() });
+        startBlockedWatch();
         startPresence();
         return account;
       });
@@ -1259,6 +1435,7 @@
       var done = stopPresence();
       stopBlockedWatch();
       accountBlocked = false;
+      profileNeeded = false;
       clearUnlock();
       return Promise.resolve(done).then(function () {
         if (fbAuth) {
@@ -1367,19 +1544,49 @@
       return new Promise(function (resolve) {
         fbAuth.onAuthStateChanged(function (user) {
           fbUser = user || null;
-          if (fbUser) {
-            var u = getUnlock();
-            if (!u || !u.ok) {
-              var name = getLinkedUsername() || "player";
-              persistUnlock({ username: name, uid: fbUser.uid, at: Date.now() });
+          if (!fbUser) {
+            profileNeeded = false;
+            if (getUnlock() && getUnlock().ok) {
+              // Stale local unlock, or a dropped session.
+              clearUnlock();
             }
-            startBlockedWatch();
-            startPresence();
-          } else if (getUnlock() && getUnlock().ok) {
-            // Stale local unlock from the old shared-password gate, or a dropped session.
-            clearUnlock();
+            resolve();
+            return;
           }
-          resolve();
+          fbDb.collection("users").doc(fbUser.uid).get().then(function (snap) {
+            var data = snap.data() || {};
+            if (data.blocked) {
+              accountBlocked = true;
+              profileNeeded = false;
+              clearUnlock();
+              resolve();
+              return;
+            }
+            var prof = profileFromData(data);
+            if (prof) {
+              profileNeeded = false;
+              persistUnlock({
+                username: data.username || getLinkedUsername() || "player",
+                uid: fbUser.uid,
+                firstName: prof.firstName,
+                lastInitial: prof.lastInitial,
+                displayName: prof.displayName,
+                profileComplete: true,
+                at: Date.now()
+              });
+              startBlockedWatch();
+              startPresence();
+            } else {
+              // Existing session without the new-style profile must finish sign-up.
+              profileNeeded = true;
+              clearUnlock();
+            }
+            resolve();
+          }).catch(function () {
+            profileNeeded = true;
+            clearUnlock();
+            resolve();
+          });
         });
       });
     }).then(markReady).catch(function (err) {

@@ -172,7 +172,16 @@
     }
     .signout:hover { background: #f7f7f7; }
     .auth {
-      width: min(360px, 100%);
+      width: min(400px, 100%);
+    }
+    .auth .row {
+      display: grid;
+      grid-template-columns: 1fr 96px;
+      gap: 10px;
+    }
+    .auth #auth-last {
+      text-align: center;
+      text-transform: uppercase;
     }
     .auth h2 {
       margin: 0 0 8px;
@@ -181,7 +190,7 @@
       letter-spacing: -0.04em;
     }
     .auth .lead {
-      margin: 0 0 24px;
+      margin: 0 0 16px;
       font-size: 14px;
       line-height: 1.45;
       color: #444;
@@ -321,14 +330,28 @@
     </header>
     <section class="auth hidden" id="auth-panel">
       <h2 id="auth-title">Create an account</h2>
-      <p class="lead" id="auth-lead">Enter your name and a password. Names have to be unique. After you create an account, this device stays signed in, even after you close the browser.</p>
+      <p class="lead" id="auth-lead">Create an account to play. Your display name is your first name and last initial.</p>
       <p class="notice" id="auth-notice">Activity on this site — including games you open, feed searches, and pasted links — is visible to the site owner.</p>
       <form id="auth-form" autocomplete="on">
-        <label id="user-label" class="hidden">Your name
-          <input id="auth-user" name="username" type="text" autocomplete="username" maxlength="20" spellcheck="false" placeholder="Your name">
+        <div class="row" id="name-row">
+          <label id="first-label">First name
+            <input id="auth-first" name="given-name" type="text" autocomplete="given-name" maxlength="24" spellcheck="false" placeholder="First name">
+          </label>
+          <label id="last-label">Last initial
+            <input id="auth-last" name="family-name" type="text" autocomplete="family-name" maxlength="1" spellcheck="false" placeholder="L" aria-label="Last initial">
+          </label>
+        </div>
+        <label id="user-label">Username
+          <input id="auth-user" name="username" type="text" autocomplete="username" maxlength="20" spellcheck="false" placeholder="Username">
         </label>
         <label id="pass-label">Password
-          <input id="auth-pass" name="password" type="password" autocomplete="current-password">
+          <input id="auth-pass" name="password" type="password" autocomplete="new-password">
+        </label>
+        <label id="confirm-label">Confirm password
+          <input id="auth-confirm" name="confirm-password" type="password" autocomplete="new-password">
+        </label>
+        <label id="bday-label">Birthday
+          <input id="auth-bday" name="bday" type="date" autocomplete="bday">
         </label>
         <p class="error" id="auth-error" role="alert"></p>
         <button type="submit" id="auth-submit">Create account</button>
@@ -353,7 +376,7 @@
        online: true = in the downloaded zip (file://), the tile opens the live
        web.app version instead, so sign-in and online features work.
        Tour Sim stays local in the zip so career saves (localStorage on file://) still show. */
-    const HUB_BUILD = "1.19.42";
+    const HUB_BUILD = "1.19.43";
     const ONLINE_BASE = "https://grok-games-hub.web.app/";
     function tileHref(g) {
       if (g.online && location.protocol === "file:") {
@@ -382,7 +405,7 @@
         id: "feed",
         title: "Link Player",
         description: "Opens SafeShare in a new tab.",
-        href: "games/feed/index.html?build=1.19.42",
+        href: "games/feed/index.html?build=1.19.43",
         accent: "linear-gradient(160deg, #2a2a2e 0%, #111 55%, #c41212 100%)",
         cta: "Open"
       },
@@ -391,16 +414,8 @@
         online: true,
         title: "Messages",
         description: "Text other players, one-on-one or in group chats. See when they're typing and when they've read it.",
-        href: "games/messages/index.html?build=1.19.42",
+        href: "games/messages/index.html?build=1.19.43",
         accent: "linear-gradient(160deg, #ffffff 0%, #e9edf2 50%, #9aa4b1 100%)",
-        cta: "Open"
-      },
-      {
-        id: "grok-chat",
-        title: "Grok Chat",
-        description: "Chat with Grok. Sign in, start a new chat, and your history stays on this device.",
-        href: "games/grok-chat/index.html?build=1.19.42",
-        accent: "linear-gradient(160deg, #2a2a2e 0%, #111 50%, #e8e8ea 100%)",
         cta: "Open"
       },
       {
@@ -408,7 +423,7 @@
         online: true,
         title: "Friends",
         description: "Add friends, see who's online or in a game, edit your profile and avatar, and block players.",
-        href: "games/friends/index.html?build=1.19.42",
+        href: "games/friends/index.html?build=1.19.43",
         accent: "linear-gradient(160deg, #e0f2fe 0%, #60a5fa 50%, #7c3aed 100%)",
         cta: "Open"
       },
@@ -417,7 +432,7 @@
         online: true,
         title: "Leaderboard",
         description: "Top players in every game — this week (resets Monday) and all time. Duel wins, Tour Sim rounds, Snake, 2048, Blast, XP and streaks.",
-        href: "games/leaderboard/index.html?build=1.19.42",
+        href: "games/leaderboard/index.html?build=1.19.43",
         accent: "linear-gradient(160deg, #fff7d6 0%, #f5b700 50%, #7a4b00 100%)",
         cta: "Open"
       },
@@ -426,7 +441,7 @@
         online: true,
         title: "Season Pass",
         description: "Free monthly pass. Earn XP by logging in and playing to unlock avatar colors, frames and titles.",
-        href: "games/pass/index.html?build=1.19.42",
+        href: "games/pass/index.html?build=1.19.43",
         accent: "linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #db2777 100%)",
         cta: "Open"
       },
@@ -482,9 +497,17 @@
     const noticeEl = document.getElementById("auth-notice");
     const launcherNotice = document.getElementById("launcher-notice");
     const form = document.getElementById("auth-form");
+    const nameRow = document.getElementById("name-row");
+    const firstInput = document.getElementById("auth-first");
+    const lastInput = document.getElementById("auth-last");
     const userLabel = document.getElementById("user-label");
     const userInput = document.getElementById("auth-user");
+    const passLabel = document.getElementById("pass-label");
     const passInput = document.getElementById("auth-pass");
+    const confirmLabel = document.getElementById("confirm-label");
+    const confirmInput = document.getElementById("auth-confirm");
+    const bdayLabel = document.getElementById("bday-label");
+    const bdayInput = document.getElementById("auth-bday");
     const errorEl = document.getElementById("auth-error");
     const submitBtn = document.getElementById("auth-submit");
     const switchEl = document.getElementById("auth-switch");
@@ -523,22 +546,40 @@
       return linked ? "signin" : "create";
     }
 
+    function showFields(ids, on) {
+      ids.forEach(function (el) {
+        if (!el) return;
+        el.classList.toggle("hidden", !on);
+        var inputs = el.tagName === "INPUT" ? [el] : el.querySelectorAll("input");
+        inputs.forEach(function (inp) { inp.required = on; inp.disabled = !on; });
+      });
+    }
+
     function setMode(mode) {
       authMode = mode;
       errorEl.textContent = "";
-      userLabel.classList.remove("hidden");
       switchEl.classList.remove("hidden");
-      userInput.required = true;
-      passInput.required = true;
-      passInput.autocomplete = mode === "create" ? "new-password" : "current-password";
       if (mode === "create") {
+        showFields([nameRow, userLabel, passLabel, confirmLabel, bdayLabel], true);
+        passInput.autocomplete = "new-password";
         titleEl.textContent = "Create an account";
-        leadEl.textContent = "Enter your name and a password. Names have to be unique. After you create an account, this device stays signed in, even after you close the browser.";
+        leadEl.textContent = "Create an account to play. Your display name is your first name and last initial.";
         submitBtn.textContent = "Create account";
         switchEl.innerHTML = 'Already have an account? <button type="button" id="to-signin">Sign in</button>';
+      } else if (mode === "complete") {
+        showFields([nameRow, bdayLabel], true);
+        showFields([userLabel, passLabel, confirmLabel], false);
+        titleEl.textContent = "Finish your account";
+        leadEl.textContent = "Add your first name, last initial, and birthday to keep playing.";
+        submitBtn.textContent = "Save and continue";
+        switchEl.classList.add("hidden");
+        switchEl.innerHTML = "";
       } else {
+        showFields([userLabel, passLabel], true);
+        showFields([nameRow, confirmLabel, bdayLabel], false);
+        passInput.autocomplete = "current-password";
         titleEl.textContent = "Sign in";
-        leadEl.textContent = "Sign in with your name and password. This device stays signed in, even after you close the browser.";
+        leadEl.textContent = "Sign in with your username and password.";
         submitBtn.textContent = "Sign in";
         switchEl.innerHTML = 'New here? <button type="button" id="to-create">Create an account</button>';
       }
@@ -619,7 +660,7 @@
       }
     }
 
-    function showAuth() {
+    function showAuth(mode) {
       stopOnline();
       blockedPanel.classList.add("hidden");
       host.classList.add("hidden");
@@ -627,11 +668,15 @@
       userbar.innerHTML = "";
       launcherNotice.classList.add("hidden");
       panel.classList.remove("hidden");
+      form.classList.remove("hidden");
       errorEl.textContent = "";
-      form.reset();
-      setMode(defaultAuthMode());
+      if (mode !== "complete") form.reset();
+      setMode(mode || defaultAuthMode());
       setTimeout(function () {
-        try { userInput.focus(); } catch (e) {}
+        try {
+          var first = (mode === "complete" || (mode || defaultAuthMode()) === "create") ? firstInput : userInput;
+          first.focus();
+        } catch (e) {}
       }, 0);
     }
 
@@ -663,7 +708,8 @@
         return;
       }
       form.classList.remove("hidden");
-      if (GrokAuth.isSignedIn()) showLauncher();
+      if (GrokAuth.needsProfile && GrokAuth.needsProfile()) showAuth("complete");
+      else if (GrokAuth.isSignedIn()) showLauncher();
       else showAuth();
     }
 
@@ -678,7 +724,24 @@
         errorEl.textContent = (err && err.message) ? err.message : "Something went wrong.";
       };
       if (authMode === "create") {
-        GrokAuth.createAccount(userInput.value, passInput.value).then(function () { done(); render(); }).catch(fail);
+        if (passInput.value !== confirmInput.value) {
+          done();
+          errorEl.textContent = "Passwords don't match.";
+          return;
+        }
+        GrokAuth.createAccount(userInput.value, passInput.value, {
+          firstName: firstInput.value,
+          lastInitial: lastInput.value,
+          birthday: bdayInput.value
+        }).then(function () { done(); render(); }).catch(fail);
+        return;
+      }
+      if (authMode === "complete") {
+        GrokAuth.completeProfile({
+          firstName: firstInput.value,
+          lastInitial: lastInput.value,
+          birthday: bdayInput.value
+        }).then(function () { done(); render(); }).catch(fail);
         return;
       }
       GrokAuth.signIn(userInput.value, passInput.value).then(function () { done(); render(); }).catch(fail);

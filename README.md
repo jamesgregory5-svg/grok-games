@@ -48,9 +48,11 @@ The wordmark uses [Inter Tight](https://github.com/googlefonts/inter-tight) (SIL
 
 Auth lives in `auth.js`. On the live HTTPS site it uses Firebase Authentication for per-user accounts: the first visit creates a unique name and password, later visits sign in, and a device lock keeps an account on one device. There is no shared site password. On `file://` the launcher is not password-gated (game pages already skip the online session check). Account passwords are never written to the repo, to Firestore, or to the activity log. After a correct sign-in, a persistent session token (not the password) is stored in `localStorage`.
 
-## Grok Chat (v1.19.42)
+## New sign-up and Grok Chat removed (v1.19.43)
 
-- A Grok chat page in the hub (sign-in required). Streaming replies, markdown, a New chat button, and local chat history on this device.
+- Signing up now asks for first name, last initial, username, password (with confirm), and birthday. Your display name is “First L.”
+- Opening Grok Games (the site or the zip) starts on the sign-up or sign-in form. An older account has to finish this profile before playing.
+- Grok Chat was removed from the hub.
 
 ## City Sim reticle (v1.19.41)
 
