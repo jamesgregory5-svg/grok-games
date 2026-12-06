@@ -13,9 +13,10 @@
  * and the current game or page) so the owner can see who is online and send
  * that person an alert.
  *
- * The downloaded zip on file:// does not sign in or upload activity; open
- * the live site to create an account or use Messages, multiplayer, and
- * other online features.
+ * The downloaded zip on file:// uses the same online accounts and presence
+ * as the live site: the first visit shows sign-in, later visits restore the
+ * session and write online/{uid}/{sid} as soon as the hub opens. If Firebase
+ * cannot run from file://, the zip opens the live site instead.
  *
  * Backend contract:
  *   hasDeviceLock() -> boolean
@@ -139,7 +140,7 @@
   var readyPromise = new Promise(function (resolve) { readyResolve = resolve; });
 
   function onlineMode() {
-    return location.protocol === "https:";
+    return location.protocol === "https:" || location.protocol === "file:";
   }
 
   function scriptBase() {
@@ -1272,11 +1273,26 @@
     },
 
     requireSession: function () {
+      // Chrome treats each file:// path as its own origin, so a game page
+      // cannot read the launcher sign-in. Still start presence if this
+      // origin has a Firebase session, but never bounce a local game back
+      // to the launcher for a missing session.
+      if (location.protocol === "file:") {
+        var self = this;
+        var go = function () {
+          if (accountBlocked) return;
+          if (self.isSignedIn()) {
+            touchLastSeen();
+            startBlockedWatch();
+            startPresence();
+          }
+        };
+        if (fbReady) go();
+        else readyPromise.then(go);
+        return true;
+      }
       if (!onlineMode()) {
         if (this.isSignedIn()) return true;
-        // Chrome treats each file:// path as its own origin, so the launcher
-        // unlock cannot be read from a game page. Gate only the launcher then.
-        if (location.protocol === "file:") return true;
         var url = launcherUrl();
         try { location.replace(url); } catch (e) { location.href = url; }
         return false;
@@ -1367,6 +1383,11 @@
       });
     }).then(markReady).catch(function (err) {
       console.warn("GrokAuth: online accounts unavailable", err && err.message ? err.message : err);
+      if (location.protocol === "file:") {
+        var hosted = "https://grok-games-hub.web.app/";
+        try { location.replace(hosted); } catch (e) { location.href = hosted; }
+        return;
+      }
       backend = LocalBackend;
       // Do not keep an old unlock as a signed-in HTTPS session without Firebase.
       if (getUnlock() && getUnlock().ok && !fbUser) clearUnlock();

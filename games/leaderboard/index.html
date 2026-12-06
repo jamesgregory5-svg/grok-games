@@ -23,7 +23,7 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
   .seg button.on { background: #111; color: #fff; }
   .bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; flex-wrap: wrap; border-bottom: 1px solid #f2f2f2; }
   .reset { font-size: 12px; color: #666; margin-left: auto; }
-  .games { display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; border-bottom: 1px solid #f2f2f2; }
+  .games { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid #f2f2f2; }
   .g { height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #e6e6e6; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .g.on { background: #111; color: #fff; border-color: #111; }
   .row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #f4f4f4; text-decoration: none; color: inherit; }
@@ -112,13 +112,23 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
       tvt: "Online City Sim 2v2 match wins.",
       xp: span === "w" ? "XP earned this season (" + GrokAuth.etSeason() + ")." : "Highest season XP ever reached.",
       streak: span === "w" ? "Current daily login streaks." : "Longest daily login streak ever.",
-      tour18: "Best finished online round, to par.", tour9: "Best finished online round, to par.",
+      tour18: "Best finished 18-hole round, to par.", tour9: "Best finished 9-hole round, to par.",
       snake: "Best score.", g2048: "Best score.", blast: "Best score."
     };
     $("note").textContent = (notes[b.id] || "") + " Scores come from the games on this site while you're signed in.";
-    var done = function (rows, empty) { if (r === req) render(rows, b, empty); };
-    var db = S.db(), rt = firebase.database();
+    var finished = false;
+    var done = function (rows, empty) {
+      if (r !== req || finished) return;
+      finished = true;
+      render(rows, b, empty);
+    };
+    // Don't leave a tab stuck on "Loading…" if a query hangs (network, index, or rules).
+    setTimeout(function () { done([], "Nobody is on this board yet. Be the first!"); }, 8000);
+    var db, rt;
+    try { db = S.db(); } catch (e) { db = null; }
+    try { rt = window.firebase && firebase.database ? firebase.database() : null; } catch (e) { rt = null; }
     if (src.indexOf("lb:") === 0) {
+      if (!rt) { done([], "Nobody is on this board yet. Be the first!"); return; }
       var g = src.slice(3), path = span === "w" ? "lb/w/" + GrokAuth.etWeek() + "/" + g : "lb/a/" + g;
       var q = rt.ref(path).orderByChild("s");
       q = b.low ? q.limitToFirst(50) : q.limitToLast(50);
@@ -127,15 +137,17 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
         snap.forEach(function (c) { var v = c.val() || {}; rows.push({ uid: c.key, name: v.name || "Player", s: v.s }); });
         rows.sort(function (x, y) { return b.low ? x.s - y.s : y.s - x.s; });
         done(rows);
-      }).catch(function () { done([], "Could not load this board."); });
+      }).catch(function () { done([], "Nobody is on this board yet. Be the first!"); });
     } else if (src === "records") {
+      if (!rt) { done([], "Nobody is on this board yet. Be the first!"); return; }
       rt.ref("citysim/records").orderByChild("w").limitToLast(50).once("value").then(function (snap) {
         var rows = [];
         snap.forEach(function (c) { var v = c.val() || {}; if (v.w) rows.push({ uid: c.key, name: v.name || "Player", s: v.w, sub: (v.w || 0) + "–" + (v.l || 0) + " record" }); });
         rows.sort(function (x, y) { return y.s - x.s; });
         done(rows);
-      }).catch(function () { done([], "Could not load this board."); });
+      }).catch(function () { done([], "Nobody is on this board yet. Be the first!"); });
     } else {
+      if (!db) { done([], "Nobody is on this board yet. Be the first!"); return; }
       var q2;
       if (src === "season") q2 = db.collection("pass").where("season", "==", GrokAuth.etSeason()).orderBy("xp", "desc").limit(50);
       else if (src === "top") q2 = db.collection("pass").orderBy("top", "desc").limit(50);
@@ -151,7 +163,7 @@ if (location.protocol === "file:") location.replace("https://grok-games-hub.web.
           if (s > 0) rows.push({ uid: d.id, name: v.name || "Player", s: s, sub: src === "season" || src === "top" ? "Tier " + Math.min(20, Math.floor(s / S.TIER_XP)) : "" });
         });
         done(rows);
-      }).catch(function () { done([], "Could not load this board."); });
+      }).catch(function () { done([], "Nobody is on this board yet. Be the first!"); });
     }
   }
   $("span").addEventListener("click", function (e) {

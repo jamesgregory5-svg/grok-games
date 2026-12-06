@@ -483,7 +483,7 @@ html,body,button,input,select,textarea{font-family:Outfit,"Helvetica Neue",syste
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#0b1014;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e8eef2;font:700 28px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.18em;transition:opacity .6s ease"><div>LOADING</div><div style="width:min(420px,70vw)"><div style="height:10px;background:#1a2430;border-radius:999px;overflow:hidden;border:1px solid #2a3a44"><div id="ldrBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3fe0b0,#7cf0d0);border-radius:999px;box-sizing:border-box;transition:none"></div></div><div id="ldrPct" style="margin-top:8px;text-align:center;font:800 14px/1.2 system-ui,sans-serif;letter-spacing:.12em;opacity:.85">0%</div></div></div><div id="fps"></div><div id="gimme"><div class="gb"><b>GIMME</b><span id="gimmeS"></span></div></div>
 <script type="text/x-tour" id="gsrc">
 'use strict';
-const VERSION='v1.16.0';
+const VERSION='v1.16.1';
 const TAU=Math.PI*2,DEG=Math.PI/180;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 const pad=n=>String(n).padStart(2,'0');
@@ -1784,7 +1784,7 @@ T3P[8]={g:[1.35,1.9],N:[1,1.05,1,1],F:[1.1,1.05,1,1],thin:.15};T3P[9]={g:[1.25,1
 T3P[3]={g:[1.25,1.25],N:[1.4,.95,1.,1],F:[1.3,.95,1.,1],thin:.25};
 function t3g(sp,v){if((sp===8||sp===9)&&v>=2)return[1,1];return(T3P[sp]||T3PD).g}// only half the eucalyptus / sycamore variants get the fuller crown; the rest stay naturally airy
 const T3PD={g:[1,1],N:[1,1,1,1],F:[1,1,1,1],thin:0};// render-style knobs (tree style options sheet)
-const T3SP=[0,1,2,3,4,7,8,9];const T3NV=4;const T3R=150;
+const T3SP=[0,1,2,3,4,7,8,9];const T3NV=4;let T3R=150;
 const T3LEAF={4:[.66,.78,.58],0:[.86,.96,.8],1:[.84,.9,.72],2:[.9,.95,.72],3:[.58,.7,.62],7:[.86,.96,.78],8:[.92,.95,.92],9:[.95,.98,.76]};
 const T3BARK={4:[.46,.43,.38],0:[.42,.34,.27],1:[.47,.42,.36],2:[.48,.44,.38],3:[.34,.27,.21],7:[.40,.33,.27],8:[.64,.6,.53],9:[.74,.70,.62]};
 function t3LeafTex(){const W=256,c=document.createElement('canvas');c.width=W*4;c.height=W;const g=c.getContext('2d');const R=RNG('t3leaf');
@@ -5973,7 +5973,7 @@ const GFX_DESC={
   high:'Sharper shadows, swaying rough grass, water reflections and waves, distance fog, anti-aliasing, subtle bloom.',
   ultra:'Full-resolution pixels, longest draw distance, densest foliage and grass, best shadows, 8x anti-aliasing and colour grading.'};
 const GFX={
-  q:'auto',lvl:'high',P:null,fps:false,ft:[],stat:{},last:0,lblT:0,
+  q:'medium',lvl:'medium',P:null,fps:false,ft:[],stat:{},last:0,lblT:0,
   holdFps:58,dipFps:48,postBad:0,pending:0,pre:null,preBusy:0,preHit:0,
   auto:null,stepDowns:0,el:null,q4:null,q42:null,fog:1,splashN:48,splashV:1,splashR:1,
   PRE:{
@@ -5983,10 +5983,10 @@ const GFX={
     ultra: {px:10,pr:3,tstep:1,sh:1,soft:.3,t3:1.35,treeMul:1,grass:1,grassN:2600,grassR:70,grassH:1.2,stripe:1,sheen:1,sway:1,wat:1,refl:1,dist:720,wave:1,hemi:1,fog:1.15,msaa:4,bloom:.4,grade:.55,splashN:80,splashV:1.4,splashR:1.4,tlod:1,tnear:180,simple:0}
   }
 };
-GFX.P=GFX.PRE.high;
+GFX.P=GFX.PRE.medium;
 /* GQS is declared next to paintHole; gfxApply writes GQS.sh / GQS.soft */
 function gfxStore(){return store('ts.gfx')||{}}
-function gfxSave(){const o=gfxStore();o.q=GFX.q;o.fps=GFX.fps?1:0;store('ts.gfx',o)}
+function gfxSave(picked){const o=gfxStore();o.q=GFX.q;o.fps=GFX.fps?1:0;if(picked)o.picked=1;store('ts.gfx',o)}
 function gfxMob(){return Math.min(innerWidth,innerHeight)<700}
 function gfxPX(H){const mt=Math.min(8192,(G.R&&G.R.gl&&G.R.gl.getParameter(G.R.gl.MAX_TEXTURE_SIZE))||4096);return Math.min(G.PXmax,mt/H.W,mt/H.H)}
 function gfxTStep(H){return GFX.P.tstep*(H.W*H.H>260000?1.3333:1)}
@@ -6214,9 +6214,9 @@ function gfxFrame(){const now=performance.now();const dt=GFX.last?now-GFX.last:0
   const fps=1000/(w.reduce((x,y)=>x+y,0)/w.length);
   if(fps<GFX.dipFps){if(++A.bad>=3&&now-A.lastDown>6000){const i=GFX_NAMES.indexOf(GFX.lvl);if(i>1){A.lastDown=now;A.bad=0;GFX.stepDowns++;gfxApply(GFX_NAMES[i-1],false);G.holeAt=G.holeAt}}}else A.bad=0}
 function gfxAutoStart(){const o=gfxStore();let start=GFX.PRE[o.auto]?o.auto:'medium';if(start==='high'||start==='ultra')start='medium';GFX.auto={done:false,st:'warm',n:0,s:[],w:[],bad:0,lastDown:0,lvl:start,best:null,res:{}};try{gfxApply(start,false)}catch(e){try{gfxSafeLow('auto-start')}catch(_){}}}
-function gfxSet(q,noSave){if(!GFX_NAMES.includes(q))q='auto';GFX.q=q;
+function gfxSet(q,noSave){if(!GFX_NAMES.includes(q))q='medium';GFX.q=q;
   if(q==='auto')gfxAutoStart();else{GFX.auto=null;gfxApply(q,true)}
-  if(!noSave)gfxSave();gfxFpsLabel(true)}
+  if(!noSave)gfxSave(true);gfxFpsLabel(true)}
 function gfxCycle(){const i=GFX_NAMES.indexOf(GFX.q);gfxSet(GFX_NAMES[(i+1)%GFX_NAMES.length]);return GFX.q}
 function gfxFpsSet(on){GFX.fps=!!on;gfxSave();gfxFpsLabel(true)}
 /* ---- baked-shadow / grass-aware hole build hooks ---- */
@@ -6253,7 +6253,10 @@ function gfxInit(tries){
   if(!G.R||!G.R.gl){if(tries<200)setTimeout(()=>gfxInit(tries+1),100);return}
   try{gfxHookCtx(G.R)}catch(e){}
   let el=$('gfps');if(!el){el=document.createElement('div');el.id='gfps';el.style.cssText="position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:30;pointer-events:none;display:none;font:600 12px/1 Outfit,system-ui,monospace;letter-spacing:.02em;color:#fff;background:rgba(8,14,18,.62);padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-variant-numeric:tabular-nums";document.body.appendChild(el)}GFX.el=el;
-  const o=gfxStore();GFX.fps=!!o.fps;GFX.q=GFX_NAMES.includes(o.q)?o.q:'auto';
+  const o=gfxStore();GFX.fps=!!o.fps;
+  // v1.16.1: default Medium. Keep an explicit saved choice. The old default (Auto) was often written to ts.gfx without the player picking a preset — migrate those to medium.
+  const explicit=GFX_NAMES.includes(o.q)&&(o.picked||o.q!=='auto');
+  GFX.q=explicit?o.q:'medium';
   try{if(GFX.q==='auto')gfxAutoStart();else gfxApply(GFX.q,false);gfxRebuild();gfxFpsLabel(true)}
   catch(e){try{gfxSafeLow(e)}catch(_){}}}
 window.G=G;window.GFX=GFX;window.gfxSet=gfxSet;window.gfxApply=gfxApply;window.gfxCycle=gfxCycle;window.gfxFpsSet=gfxFpsSet;window.showOptions=showOptions;
@@ -6945,6 +6948,14 @@ gfxInit(0);
   {const _fr=finishRound; finishRound=function(){
     const online=olIs(); const prev=G.round;
     if(online){try{olMarkFinished(prev)}catch(e){}}
+    else if(prev&&(prev.n===9||prev.n===18)&&window.GrokAuth&&GrokAuth.reportScore){
+      try{
+        const c=CID[prev.cid], CP=cpar(c,prev.tee);
+        let par=0,tot=0;
+        for(let i=0;i<prev.n;i++){par+=CP[prev.start+i];tot+=prev.sc[i]}
+        if(Number.isFinite(tot-par)) GrokAuth.reportScore(prev.n===9?'tour9':'tour18', tot-par);
+      }catch(e){}
+    }
     const r=_fr.apply(this,arguments);
     if(online){try{setTimeout(olShowFinish, 60)}catch(e){}}
     return r;
